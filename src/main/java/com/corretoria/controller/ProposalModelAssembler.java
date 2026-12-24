@@ -31,7 +31,7 @@ public class ProposalModelAssembler
         EntityModel<ProposalResponse> model = EntityModel.of(proposal,
                 linkTo(methodOn(ProposalController.class).findById(proposal.id())).withSelfRel(),
                 linkTo(ProposalController.class).withRel(PROPOSALS_RELATION),
-                linkTo(methodOn(ListingController.class).findById(proposal.listing().id()))
+                linkTo(methodOn(ListingController.class).findById(proposal.listing().id(), null))
                         .withRel(LISTING_RELATION),
                 linkTo(ProposalController.class).slash(proposal.id()).slash(MESSAGES_RELATION)
                         .withRel(MESSAGES_RELATION));

@@ -2,6 +2,8 @@ package com.corretoria.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willAnswer;
@@ -20,6 +22,7 @@ import com.corretoria.enums.ListingType;
 import com.corretoria.enums.OperationType;
 import com.corretoria.exception.GlobalExceptionHandler;
 import com.corretoria.exception.InvalidListingException;
+import com.corretoria.exception.ResourceNotFoundException;
 import com.corretoria.security.JwtAuthenticationEntryPoint;
 import com.corretoria.security.JwtAuthenticationFilter;
 import com.corretoria.security.ListingSecurity;
@@ -189,13 +192,39 @@ class ListingControllerTest {
         @WithAnonymousUser
         @DisplayName("GET /listings/{id} - detalhe é público - não exige token")
         void shouldAllowAnonymousDetail() throws Exception {
-            given(listingService.findById(LISTING_ID)).willReturn(aResponse());
+            given(listingService.findById(eq(LISTING_ID), any())).willReturn(aResponse());
 
             mockMvc.perform(get(LISTINGS + "/" + LISTING_ID))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value(LISTING_ID))
                     .andExpect(jsonPath("$._links.self.href").exists())
                     .andExpect(jsonPath("$._links.realtor.href").exists());
+        }
+
+        @Test
+        @WithMockUser(username = "corretor.demo", roles = "REALTOR")
+        @DisplayName("GET /listings/{id} - com token - a identidade chega ao serviço")
+        void shouldForwardIdentityToService() throws Exception {
+            given(listingService.findById(eq(LISTING_ID), any())).willReturn(aResponse());
+
+            mockMvc.perform(get(LISTINGS + "/" + LISTING_ID)).andExpect(status().isOk());
+
+            // É dela que depende o dono enxergar o próprio anúncio pausado.
+            then(listingService).should().findById(eq(LISTING_ID),
+                    argThat(identity -> "corretor.demo".equals(identity.getName())));
+        }
+
+        @Test
+        @WithAnonymousUser
+        @DisplayName("GET /listings/{id} - anúncio fora do ar - 404 com type resource-not-found")
+        void shouldAnswerNotFoundWhenListingIsHidden() throws Exception {
+            given(listingService.findById(eq(LISTING_ID), any()))
+                    .willThrow(ResourceNotFoundException.listing(LISTING_ID));
+
+            mockMvc.perform(get(LISTINGS + "/" + LISTING_ID))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.type")
+                            .value("https://api.corretoria.app/problems/resource-not-found"));
         }
     }
 

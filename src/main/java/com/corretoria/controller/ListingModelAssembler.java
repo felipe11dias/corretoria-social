@@ -29,7 +29,7 @@ public class ListingModelAssembler
     @NonNull
     public EntityModel<ListingResponse> toModel(@NonNull ListingResponse listing) {
         return EntityModel.of(listing,
-                linkTo(methodOn(ListingController.class).findById(listing.id())).withSelfRel(),
+                linkTo(methodOn(ListingController.class).findById(listing.id(), null)).withSelfRel(),
                 linkTo(ListingController.class).withRel(LISTINGS_RELATION),
                 linkTo(methodOn(UserController.class).findById(listing.realtor().id()))
                         .withRel(REALTOR_RELATION));
