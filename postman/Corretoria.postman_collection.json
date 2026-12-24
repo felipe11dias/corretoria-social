@@ -1024,6 +1024,75 @@
           }
         },
         {
+          "name": "Consulta por id do anúncio pausado sem token: oculto (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('type resource-not-found', () =>",
+                  "  pm.expect(pm.response.json().type).to.include('/problems/resource-not-found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
+            "description": "Mesma resposta de um id inexistente: um 403 confirmaria que o anúncio existe e saiu do ar."
+          }
+        },
+        {
+          "name": "Consulta por id do anúncio pausado pelo dono (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('situação PAUSED', () => pm.expect(pm.response.json().status).to.eql('PAUSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
+            "description": "O outro lado da regra: o corretor dono continua abrindo o próprio anúncio fora do ar."
+          }
+        },
+        {
           "name": "Catálogo após pausar: prova do efeito (200 sem o anúncio)",
           "event": [
             {

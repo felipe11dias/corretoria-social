@@ -123,9 +123,19 @@ public class ListingService {
         return toResponse(listingRepository.save(listing));
     }
 
+    /**
+     * Consulta um anúncio por id.
+     *
+     * <p>Fora de {@code ACTIVE}, só o corretor dono e o administrador o enxergam — a mesma
+     * fronteira da busca. Para os demais a resposta é a de um id inexistente: um {@code 403}
+     * confirmaria que o anúncio existe e saiu do ar.
+     */
     @Transactional(readOnly = true)
-    public ListingResponse findById(Long id) {
-        return toResponse(getListingOrThrow(id));
+    public ListingResponse findById(Long id, Authentication authentication) {
+        Listing listing = getListingOrThrow(id);
+        ensureListingIsVisible(listing, authentication);
+
+        return toResponse(listing);
     }
 
     /**
@@ -304,6 +314,16 @@ public class ListingService {
 
         if (!ownScope) {
             throw ForbiddenOperationException.nonActiveSearchRequiresOwnership();
+        }
+    }
+
+    private void ensureListingIsVisible(Listing listing, Authentication authentication) {
+        boolean visible = listing.getStatus() == ListingStatus.ACTIVE
+                || userSecurity.isAdmin(authentication)
+                || userSecurity.isSelf(listing.getRealtor().getId(), authentication);
+
+        if (!visible) {
+            throw ResourceNotFoundException.listing(listing.getId());
         }
     }
 

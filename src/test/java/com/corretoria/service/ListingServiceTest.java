@@ -45,6 +45,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -319,6 +321,75 @@ class ListingServiceTest {
                     new ListingStatusUpdateRequest(ListingStatus.PAUSED));
 
             assertThat(listing.getStatus()).isEqualTo(ListingStatus.PAUSED);
+        }
+    }
+
+    @Nested
+    @DisplayName("findById")
+    class FindById {
+
+        @Test
+        @DisplayName("findById - anúncio ativo por visitante anônimo - devolve o anúncio")
+        void shouldReturnActiveListingToAnonymous() {
+            Listing listing = aListing(ListingType.PROPERTY);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+            givenResponseIsMappedFor(listing);
+
+            assertThat(listingService.findById(LISTING_ID, null).id()).isEqualTo(LISTING_ID);
+        }
+
+        @ParameterizedTest
+        @EnumSource(value = ListingStatus.class, names = "ACTIVE", mode = EnumSource.Mode.EXCLUDE)
+        @DisplayName("findById - anúncio não ativo por visitante anônimo - responde como inexistente")
+        void shouldHideNonActiveListingFromAnonymous(ListingStatus status) {
+            Listing listing = aListing(ListingType.PROPERTY);
+            listing.setStatus(status);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+
+            // Mesma mensagem do id inexistente: nada revela que o anúncio existe.
+            assertThatThrownBy(() -> listingService.findById(LISTING_ID, null))
+                    .isInstanceOf(ResourceNotFoundException.class)
+                    .hasMessage("Anúncio não encontrado: " + LISTING_ID);
+        }
+
+        @Test
+        @DisplayName("findById - anúncio não ativo por quem não é o dono - responde como inexistente")
+        void shouldHideNonActiveListingFromAnotherUser() {
+            Authentication authentication = anAuthentication();
+            Listing listing = aListing(ListingType.PROPERTY);
+            listing.setStatus(ListingStatus.PAUSED);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+            given(userSecurity.isAdmin(authentication)).willReturn(false);
+            given(userSecurity.isSelf(REALTOR_ID, authentication)).willReturn(false);
+
+            assertThatThrownBy(() -> listingService.findById(LISTING_ID, authentication))
+                    .isInstanceOf(ResourceNotFoundException.class);
+        }
+
+        @Test
+        @DisplayName("findById - anúncio não ativo pelo corretor dono - devolve o anúncio")
+        void shouldReturnNonActiveListingToOwner() {
+            Authentication authentication = anAuthentication();
+            Listing listing = aListing(ListingType.PROPERTY);
+            listing.setStatus(ListingStatus.PAUSED);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+            given(userSecurity.isSelf(REALTOR_ID, authentication)).willReturn(true);
+            givenResponseIsMappedFor(listing);
+
+            assertThat(listingService.findById(LISTING_ID, authentication)).isNotNull();
+        }
+
+        @Test
+        @DisplayName("findById - anúncio não ativo pelo administrador - devolve o anúncio")
+        void shouldReturnNonActiveListingToAdmin() {
+            Authentication authentication = anAuthentication();
+            Listing listing = aListing(ListingType.PROPERTY);
+            listing.setStatus(ListingStatus.REMOVED);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+            given(userSecurity.isAdmin(authentication)).willReturn(true);
+            givenResponseIsMappedFor(listing);
+
+            assertThat(listingService.findById(LISTING_ID, authentication)).isNotNull();
         }
     }
 

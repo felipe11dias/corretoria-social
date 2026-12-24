@@ -48,7 +48,7 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * Endpoints do catálogo de anúncios.
  *
- * <p>Leitura é pública: qualquer visitante lista e abre anúncio sem token. Toda escrita exige
+ * <p>Leitura é pública: qualquer visitante lista e abre anúncio ativo sem token. Toda escrita exige
  * autenticação e posse — publicar exige {@code ROLE_REALTOR}; editar, pausar e mexer nas fotos
  * exige ser o dono do anúncio ou administrador.
  */
@@ -150,15 +150,20 @@ public class ListingController {
     @GetMapping("/{id}")
     @Operation(
             summary = "Consulta um anúncio por id",
-            description = "Endpoint público, sem token.")
+            description = """
+                    Endpoint público para anúncios `ACTIVE`. Em outra situação, só o corretor \
+                    dono e `ROLE_ADMIN` o enxergam; para os demais a resposta é `404`.""")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Anúncio encontrado"),
             @ApiResponse(responseCode = "404",
-                    description = "Id inexistente (`/problems/resource-not-found`)",
+                    description = "Id inexistente ou anúncio fora do ar para quem consulta "
+                            + "(`/problems/resource-not-found`)",
                     content = @Content)
     })
-    public EntityModel<ListingResponse> findById(@PathVariable Long id) {
-        return listingModelAssembler.toModel(listingService.findById(id));
+    public EntityModel<ListingResponse> findById(
+            @PathVariable Long id, Authentication authentication) {
+
+        return listingModelAssembler.toModel(listingService.findById(id, authentication));
     }
 
     @PutMapping("/{id}")

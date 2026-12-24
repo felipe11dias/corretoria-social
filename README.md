@@ -37,7 +37,7 @@ A **Fase 2** está em execução e constrói o domínio sobre essa fundação:
 | **Corretor** | `ROLE_REALTOR` | Gerencia o próprio cadastro e **publica anúncios** de imóveis e automóveis |
 | **Cliente** | `ROLE_CUSTOMER` | Gerencia o próprio cadastro e **busca** no catálogo; nunca oferta |
 | **Administrador** | `ROLE_ADMIN` | Consulta, busca, lista, atualiza e remove **qualquer** usuário ou anúncio, e decide as denúncias |
-| **Visitante** | — | Lista e abre anúncios, lê o mural e a reputação dos corretores, sem token |
+| **Visitante** | — | Lista e abre anúncios ativos, lê o mural e a reputação dos corretores, sem token |
 
 Um mesmo usuário pode acumular papéis — eles vivem em tabela associativa, não em coluna enum.
 
@@ -56,7 +56,8 @@ Um mesmo usuário pode acumular papéis — eles vivem em tabela associativa, n�
 | Consultar cadastro de **outro** usuário | ❌ | ❌ | ✅ |
 | Listar / buscar usuários | ❌ | ❌ | ✅ |
 | Atualizar / excluir qualquer usuário | ❌ | ❌ | ✅ |
-| Listar / abrir anúncio (também sem token) | ✅ | ✅ | ✅ |
+| Listar / abrir anúncio ativo (também sem token) | ✅ | ✅ | ✅ |
+| Abrir anúncio fora de `ACTIVE` | ✅ (só o próprio) | ❌ | ✅ |
 | Publicar anúncio | ✅ | ❌ | ❌ |
 | Editar / pausar / fotografar **o próprio** anúncio | ✅ | — | ✅ (qualquer) |
 | Criar busca salva (privada ou pública) | ❌ | ✅ | ❌ |
@@ -255,7 +256,7 @@ papéis são concessão do administrador.
 |--------|------|-----------|---------|-------------|
 | `POST` | `/api/v1/listings` | Publica um anúncio | `201` + `Location` | `ROLE_REALTOR` |
 | `GET` | `/api/v1/listings` | Busca paginada no catálogo | `200` | **Pública** |
-| `GET` | `/api/v1/listings/{id}` | Consulta por id | `200` | **Pública** |
+| `GET` | `/api/v1/listings/{id}` | Consulta por id | `200` | **Pública** se `ACTIVE`; senão, dono ou `ROLE_ADMIN` |
 | `PUT` | `/api/v1/listings/{id}` | Atualiza conteúdo e detalhamento | `200` | Dono ou `ROLE_ADMIN` |
 | `PATCH` | `/api/v1/listings/{id}/status` | Muda a situação | `200` | Dono ou `ROLE_ADMIN` |
 | `POST` | `/api/v1/listings/{id}/photos` | Envia uma foto (`multipart`, parte `photo`) | `201` | Dono ou `ROLE_ADMIN` |
@@ -286,6 +287,10 @@ curl "http://localhost:8080/api/v1/listings?type=PROPERTY&city=Fortaleza\
 Sem `status`, a busca devolve **apenas anúncios `ACTIVE`** — é o catálogo. Consultar outra
 situação exige ser o corretor dono (com `realtorId`) ou `ROLE_ADMIN`: pausar tira o anúncio da
 vitrine, e deixar qualquer visitante listá-lo pelo filtro anularia essa decisão.
+
+A consulta por id segue a mesma fronteira: fora de `ACTIVE`, só o dono e o `ROLE_ADMIN` abrem o
+anúncio. Para os demais a resposta é `404`, igual à de um id inexistente — um `403` confirmaria
+que o anúncio existe e saiu do ar.
 
 **Fotos:** `image/jpeg`, `image/png` ou `image/webp`, até 5 MB, no máximo 20 por anúncio. A
 primeira vira a capa; remover a capa promove a próxima. O banco guarda a **chave do objeto**, e
@@ -476,7 +481,7 @@ O campo **`type`** é o que distingue erros que compartilham o mesmo status — 
 | `/problems/forbidden-operation` | 403 | Operação proibida em si (ex.: autocadastro pedindo `ROLE_ADMIN`) |
 | `/problems/review-not-allowed` | 403 | Avaliação sem negociação prévia — a porta se abre sozinha depois da primeira proposta |
 | `/problems/access-denied` | 403 | Recurso de outro usuário |
-| `/problems/resource-not-found` | 404 | Id inexistente |
+| `/problems/resource-not-found` | 404 | Id inexistente, ou anúncio fora do ar para quem consulta |
 | `/problems/duplicate-resource` | 409 | E-mail ou login já cadastrado |
 | `/problems/internal-error` | 500 | Erro não previsto |
 
@@ -499,7 +504,7 @@ catálogo de anúncios são públicos.
 ## Coleção Postman
 
 [`postman/Corretoria.postman_collection.json`](postman/Corretoria.postman_collection.json)
-(formato v2.1), com 89 requisições em oito pastas: **Autenticação**, **Usuários**,
+(formato v2.1), com 91 requisições em oito pastas: **Autenticação**, **Usuários**,
 **Anúncios**, **Buscas salvas**, **Notificações**, **Propostas**, **Social** e **Moderação**.
 
 **Como usar:** importe no Postman e execute **de cima para baixo**, ou rode a coleção inteira
@@ -525,6 +530,7 @@ Além do caminho feliz, a coleção cobre os cenários que provam as regras:
   `401`** e **publicação por cliente → `403`**, que juntos delimitam a abertura do catálogo;
 - **anúncio pausado some da vitrine, mas o dono o encontra filtrando `status=PAUSED` com o
   próprio `realtorId`** — os dois lados da mesma regra;
+- **anúncio pausado aberto por id sem token → `404`**, e pelo dono → `200`;
 - **busca salva criada por corretor → `403`** e **critérios de veículo em busca de imóvel →
   `400 invalid-saved-search`**;
 - **vitrine de procura sem token → `401`**, ao lado do catálogo de anúncios lido sem token
@@ -560,14 +566,14 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 ./mvnw test
 ```
 
-290 testes. A suíte cobre:
+299 testes. A suíte cobre:
 
 | Frente | O que garante |
 |--------|---------------|
 | `ArchitectureTest` (ArchUnit) | 35 regras: dependência entre camadas, contrato, nomenclatura, eventos, ausência de ciclos |
 | `UserServiceTest` | regras de negócio do cadastro |
 | `UserControllerTest` | autorização por posse e escopo administrativo |
-| `ListingServiceTest` | regras do anúncio: dono vindo do token, detalhamento coerente com o tipo, veículo sem aluguel, capa e posição das fotos |
+| `ListingServiceTest` | regras do anúncio: dono vindo do token, detalhamento coerente com o tipo, veículo sem aluguel, anúncio fora do ar visível só ao dono e ao administrador, capa e posição das fotos |
 | `ListingControllerTest` | fronteira exata do catálogo público: ler é livre, escrever exige token, papel e posse |
 | `SavedSearchServiceTest` | só cliente procura, critérios coerentes com o tipo, dependente criado/atualizado/removido |
 | `ListingMatchingServiceTest` | notifica cada dono de busca compatível e para quando o anúncio já não existe |
