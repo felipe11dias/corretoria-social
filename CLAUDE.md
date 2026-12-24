@@ -1,0 +1,190 @@
+# Corretoria
+
+API REST de uma plataforma que reúne todos os corretores em um só lugar. Corretores publicam
+anúncios de imóveis e automóveis; clientes buscam, salvam procuras, negociam por propostas e
+avaliam; o administrador gere usuários e modera. É só backend: não há frontend neste repositório.
+
+Java 21 · Spring Boot 3.5.16 · PostgreSQL 16 · Flyway · MinIO/S3 · JWT · MapStruct · ArchUnit.
+Pacote raiz `com.corretoria`, versão 1.1.0.
+
+## Estado atual (dezembro de 2026)
+
+- **Fase 1, identidade:** concluída, com relatório e 41 evidências em `docs/evidencias/`.
+- **Fase 2, domínio:** os clusters A (anúncios), B (busca salva e notificações), C (propostas),
+  D (social) e E (moderação) estão implementados e mesclados em `main`.
+- **Falta o gate 2.F:** matriz de evidências por par (endpoint, retorno) dos cinco clusters e, em
+  seguida, `relatorio-corretoria-v2_0.md`. As evidências existentes cobrem só a Fase 1.
+- **Suíte:** 299 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
+
+O domínio está funcional, mas o projeto ainda não está pronto para produção:
+
+- Não há CI: o build só é verificado localmente.
+- Não há teste automatizado contra banco, storage ou SMTP reais.
+- `PasswordResetToken` tem entidade, tabela e repository, mas nenhum service ou endpoint.
+- As migrations `V2` e `V3` criam usuários de demonstração com senha conhecida, e
+  `JWT_SECRET` tem valor padrão de exemplo.
+
+## Comandos
+
+Use o Maven Wrapper; não há `java` nem `mvn` no `PATH` da máquina do autor (Windows).
+
+```powershell
+$env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
+.\mvnw.cmd -B test                               # suíte completa, cerca de 2 min
+.\mvnw.cmd -B test "-Dtest=ListingServiceTest"   # uma classe
+.\mvnw.cmd -B test "-Dtest=ArchitectureTest"     # só as regras de arquitetura
+docker compose up -d db storage storage-init mail
+.\mvnw.cmd spring-boot:run                       # aplicação fora do Docker
+docker compose up --build                        # tudo em contêiner
+```
+
+- **Confira a contagem, não só o `BUILD SUCCESS`.** `ArchitectureTest` deve reportar 35 testes. O
+  Surefire está fixado em 3.5.2 porque a 3.5.3 ignora os testes do ArchUnit e deixa o build verde
+  com `Tests run: 0`. Refaça a conferência ao atualizar Spring Boot, Surefire ou ArchUnit.
+- As portas 5432 e 8080 costumam estar ocupadas nessa máquina. Defina `DB_PORT=5433` antes do
+  compose e da aplicação, e rode-a com `"-Dspring-boot.run.arguments=--server.port=8081"`.
+- Swagger em `/swagger-ui.html`; e-mails de desenvolvimento em `http://localhost:8025`.
+- `docker compose down -v` apaga os dados do banco e do storage. Só execute se for pedido.
+
+## Antes de escrever Java
+
+Aplique as três skills de `.claude/skills/`, nesta ordem:
+
+1. `corretoria-naming-standards`: nomes e glossário do domínio.
+2. `corretoria-architecture-guard`: em qual camada a classe mora; tem poder de veto.
+3. `corretoria-java-clean-solid`: estilo, SOLID e testes.
+
+As cópias do repositório prevalecem sobre as instaladas como plugin. Um conceito novo entra no
+glossário **antes** do primeiro código.
+
+## Arquitetura
+
+`controller → service → repository → entity/enums`, sem pular nem inverter camada. Pacotes
+transversais: `vo`, `mapper`, `exception`, `security`, `config`, `event`, `util`.
+
+O `ArchitectureTest` impõe as regras. Se uma falhar, corrija o código; não relaxe a regra nem
+exclua pacotes dela. As que mais surpreendem:
+
+- **Controller não importa `enums` nem `entity`.** Filtro por enum entra em um VO que resolve o
+  padrão, como `ListingReportSearchRequest.effectiveStatus()`.
+- **Ninguém depende de `config`.** Classes `*Properties` moram onde são usadas (`security`,
+  `service`).
+- **`@Transactional` só em `service`**, e service não conhece `org.springframework.web`.
+- **`security` lê `repository` direto** e não depende de `service`, para não criar ciclo.
+- **Evento é um `record` que carrega só o id.** Quem consome relê o estado do banco.
+- Todo VO é `record`; "DTO" não aparece em nome de classe.
+
+Padrões a seguir ao criar código:
+
+- **Agregados:** só a raiz tem repository. `Property`, `Vehicle` e `ListingPhoto` vivem sob
+  `Listing` por cascade, como `Address` sob `User`. Não há herança JPA entre tipos de anúncio.
+- **Auditoria:** entidades com ciclo de vida estendem `Auditable`. Vínculos puros (favorito,
+  seguir, curtida) têm só `createdAt`, `UNIQUE` no banco e `PUT`/`DELETE` idempotentes.
+- **Mapper:** `unmappedTargetPolicy=ERROR`, então campo novo exige mapeamento ou `ignore`. Dono,
+  situação e senha ficam fora do mapper de propósito.
+- **Infraestrutura:** o service depende da porta (`StorageService`, `MailService`); a implementação
+  leva o nome da tecnologia (`S3StorageService`, `SmtpMailService`).
+- **Tempo:** injete `Clock` quando o instante fizer parte da regra.
+
+## Regras de domínio que não podem quebrar
+
+**Identidade e acesso**
+- Identidade e posse vêm do token, nunca do corpo. A posse é barrada no controller com
+  `@PreAuthorize` e um bean por agregado (`@listingSecurity.isOwner(#id, authentication)`).
+- Autocadastro nunca concede `ROLE_ADMIN`. O papel do corretor é `ROLE_REALTOR`.
+- Um usuário pode acumular papéis: não presuma que corretor e cliente são pessoas diferentes.
+- `Response` nunca expõe senha, hash ou token, exceto `AuthResponse`.
+- Leitura pública só em `PUBLIC_GET_ENDPOINTS` do `SecurityConfig`: catálogo, mural e avaliações.
+  A vitrine de procura exige token, porque revela o que a pessoa quer, onde e por quanto.
+
+**Anúncios**
+- Só corretor oferta. O anúncio é de imóvel **ou** de veículo, o tipo é imutável, e veículo só
+  admite `SALE`.
+- A publicação é imediata. A busca sem `status` devolve só `ACTIVE`; ver outra situação exige ser
+  o dono ou administrador. Na consulta por id, os demais recebem `404`, como se não existisse.
+- O banco guarda a chave da foto (`storageKey`); a URL é montada na resposta.
+
+**Busca salva e notificações**
+- Só cliente cria busca salva. O casamento ocorre ao publicar, de forma assíncrona e após o commit.
+- A notificação in-app é a fonte de verdade; falha de e-mail vira `warn` e não desfaz a operação.
+- Nem o administrador lê notificação alheia.
+
+**Propostas**
+- A direção é deduzida de quem está autenticado. O corretor precisa partir de uma busca pública.
+- A contraparte aceita ou recusa; quem propôs retira. Todo desfecho é definitivo.
+- Contraproposta é mensagem no thread, não um estado. Só os dois participantes têm acesso.
+
+**Social e moderação**
+- Avaliar exige proposta prévia entre as partes, mesmo não aceita. Há uma avaliação por par, e a
+  nova substitui a anterior.
+- Qualquer autenticado denuncia; só o administrador vê a fila e decide.
+- Decidir uma denúncia não altera o anúncio, e o corretor denunciado não é avisado.
+
+**Fora do escopo atual:** chat livre, fechamento de transação ou comissão, destaque pago,
+assinaturas, aluguel de veículo e fila de aprovação de anúncios.
+
+## API e erros
+
+- Rotas em `/api/v1`, substantivo no plural e em `kebab-case`; JSON em `camelCase`; respostas
+  paginadas com HATEOAS.
+- Erros seguem ProblemDetail (RFC 7807). Lance exceção de domínio no service; o
+  `GlobalExceptionHandler` traduz para HTTP.
+- O `type` de `ProblemType` é contrato publicado: não altere um existente. Crie um novo só quando
+  o cliente precisar reagir de forma diferente.
+- Mensagens ao usuário em português; identificadores em inglês.
+
+## Banco de dados
+
+- O schema muda só por migration, com `ddl-auto: validate`. A última é a `V10`; a próxima é a `V11`.
+- Nunca edite uma migration já aplicada.
+- Invariantes importantes também viram `CHECK` ou `UNIQUE`, com nome explícito
+  (`pk_`, `fk_`, `uk_`, `ck_`, `idx_`).
+- Prefira JPQL; hoje não há consulta nativa no projeto.
+
+Dois defeitos que os testes com mock não pegaram:
+
+- **`lower(:param)` com parâmetro nulo falha no PostgreSQL.** Normalize o critério em Java e
+  aplique `lower` só na coluna (ver `ListingRepository.search`).
+- **`save()` em entidade que já tem id é `merge`** e grava uma cópia do filho novo, que volta com
+  `id: null`. Para devolver o id do filho, use `flush()` (ver `ListingService.addPhoto`).
+
+## Testes
+
+- Regra nova nasce com teste, incluindo o caminho de recusa. Service usa Mockito puro; controller
+  usa `@WebMvcTest` com o `SecurityConfig` real para provar a autorização.
+- `@Nested` por operação, `@DisplayName` em português, AssertJ e BDDMockito (`given`/`then`).
+- Mudou query, mapeamento JPA, cascade ou migration? A suíte não alcança isso. Suba a
+  infraestrutura e exercite o endpoint: caminho feliz, um caso de posse e um de filtro. Se não
+  puder, diga que não foi verificado.
+
+## Ao concluir uma mudança
+
+1. Suíte completa verde, com a contagem conferida.
+2. Endpoint novo ou alterado: anotações OpenAPI, coleção em `postman/` e tabelas do `README.md`.
+3. Pacote ou categoria nova de classe: regra em `ArchitectureTest`, skill de arquitetura e a cópia
+   em `reference/ArchitectureTest.java`.
+4. Variável de ambiente nova: `application.yml`, `docker-compose.yml`, `.env.example` e `README.md`.
+5. Versão nova: `pom.xml` e a tag da imagem no `docker-compose.yml`.
+
+Git: branch `<tipo>/<escopo>-<descrição>` (`feat/listing-core`) e Conventional Commits em
+português com escopo (`feat(proposal): ...`). O corpo explica o porquê da decisão. Só faça commit
+ou push quando for pedido.
+
+## Documentação
+
+| Para saber | Leia |
+|---|---|
+| Endpoints, permissões, variáveis e tipos de erro | `README.md` |
+| Requisitos e decisões da Fase 2 | `docs/requisitos/requisitos-corretoria-v2_0.md` (seções 6, 11 e 12) |
+| Decisões e defeitos da Fase 1 | `docs/relatorios/relatorio-corretoria-v1_0.md` |
+| Requisitos da Fase 1, em resumo | `docs/requisitos/requisitos-corretoria-v1_0.md` |
+
+Em caso de conflito, vale o código com seus testes, depois o `README.md`, depois os requisitos.
+Os documentos em `docs/` são registros de época. Divergências já conhecidas:
+
+- `requisitos-corretoria-v2_0.md` ainda diz que a Fase 2 não tem código e que nenhuma regra nova de
+  ArchUnit seria necessária; foram criadas três, para `event`. Ele também prevê `POST` para
+  avaliações, mas o endpoint é `PUT`.
+- As skills de nomenclatura e de arquitetura não citam o pacote `event`, e o
+  `reference/ArchitectureTest.java` não tem as três regras dele. Vale o teste em `src/test`.
+- A skill de estilo traz exemplo de consulta com `nativeQuery`; o projeto usa JPQL.
