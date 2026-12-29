@@ -9,7 +9,6 @@ import java.util.Optional;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -46,8 +45,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain) throws ServletException, IOException {
 
         bearerTokenOf(request)
-                .flatMap(jwtService::extractLogin)
-                .ifPresent(login -> authenticate(login, request));
+                .flatMap(jwtService::extractIdentity)
+                .ifPresent(identity -> authenticate(identity, request));
 
         filterChain.doFilter(request, response);
     }
@@ -61,16 +60,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return Optional.of(header.substring(BEARER_PREFIX.length()));
     }
 
-    private void authenticate(String login, HttpServletRequest request) {
+    private void authenticate(TokenIdentity identity, HttpServletRequest request) {
         if (SecurityContextHolder.getContext().getAuthentication() != null) {
             return;
         }
 
         try {
-            UserDetails userDetails = userDetailsService.loadUserByUsername(login);
+            AuthenticatedUser user = userDetailsService.loadUserByUsername(identity.login());
+
+            if (user.getTokenVersion() != identity.version()) {
+                // Emitido antes da última troca de senha: vale o mesmo que não ter token.
+                return;
+            }
 
             var authentication = new UsernamePasswordAuthenticationToken(
-                    userDetails, null, userDetails.getAuthorities());
+                    user, null, user.getAuthorities());
             authentication.setDetails(
                     new WebAuthenticationDetailsSource().buildDetails(request));
 

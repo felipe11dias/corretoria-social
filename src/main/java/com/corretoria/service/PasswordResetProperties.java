@@ -10,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param url                 página do frontend que recebe o token
  * @param expirationInMinutes validade do link
+ * @param maxRequestsPerHour  links enviados por conta a cada hora; os pedidos além disso são ignorados
  */
 @Validated
 @ConfigurationProperties(prefix = "corretoria.password-reset")
@@ -19,5 +20,8 @@ public record PasswordResetProperties(
         String url,
 
         @Positive(message = "A validade do link de redefinição deve ser positiva")
-        long expirationInMinutes) {
+        long expirationInMinutes,
+
+        @Positive(message = "O limite de pedidos de redefinição deve ser positivo")
+        int maxRequestsPerHour) {
 }

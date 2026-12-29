@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
@@ -58,6 +59,15 @@ public class User extends Auditable {
 
     @Column(name = "password", nullable = false)
     private String password;
+
+    /**
+     * Versão que um JWT precisa trazer para ser aceito.
+     *
+     * <p>Sem setter: só {@link #changePassword} a altera, e ela nunca volta atrás.
+     */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
 
     /**
      * Até quando os anúncios deste corretor aparecem em destaque; nulo para quem nunca assinou.
@@ -114,6 +124,12 @@ public class User extends Auditable {
 
     public boolean isHighlightedAt(LocalDateTime moment) {
         return highlightedUntil != null && highlightedUntil.isAfter(moment);
+    }
+
+    /** Troca a senha e derruba, no mesmo passo, todo token emitido com a anterior. */
+    public void changePassword(String newPasswordHash) {
+        password = newPasswordHash;
+        tokenVersion++;
     }
 
     public void addAddress(Address address) {

@@ -197,6 +197,7 @@ Todas têm valor padrão; veja [`.env.example`](.env.example).
 | `MAIL_SMTP_AUTH` / `MAIL_SMTP_STARTTLS` | `false` | Autenticação e TLS do SMTP real |
 | `PASSWORD_RESET_URL` | `http://localhost:5173/redefinir-senha` | Página do frontend que recebe o token de redefinição |
 | `PASSWORD_RESET_EXPIRATION` | `30` | Validade do link, em minutos |
+| `PASSWORD_RESET_MAX_REQUESTS` | `3` | Links enviados por conta a cada hora; o excesso é ignorado e responde o mesmo `202` |
 | `PAYMENT_PIX_KEY` / `PAYMENT_RECEIVER_NAME` | vazios | Quem recebe doações e assinaturas; vazios, o pedido sai sem instrução de Pix |
 | `SUBSCRIPTION_PRICE` | `49.90` *(exemplo)* | Preço do período de destaque, em reais |
 | `SUBSCRIPTION_PERIOD` | `30` *(exemplo)* | Dias de destaque por pagamento |
@@ -246,8 +247,8 @@ real.**
 | Método | Rota | Descrição | Sucesso | Autorização |
 |--------|------|-----------|---------|-------------|
 | `POST` | `/api/v1/auth/login` | Valida credenciais (login **ou** e-mail) e emite o token | `200` | Pública |
-| `POST` | `/api/v1/auth/password-recovery` | Envia o link de redefinição por e-mail | `202` | Pública |
-| `POST` | `/api/v1/auth/password-reset` | Define a senha nova com o token do link | `204` | Pública |
+| `POST` | `/api/v1/auth/password-recovery` | Envia o link de redefinição por e-mail, com limite por conta | `202` | Pública |
+| `POST` | `/api/v1/auth/password-reset` | Define a senha nova com o token do link e derruba os JWT já emitidos | `204` | Pública |
 
 O campo `login` aceita os dois: com `@` é e-mail, sem `@` é login. Por isso o cadastro recusa
 `@` no login.
@@ -267,7 +268,7 @@ pedidos por minuto: em produção, isso cabe ao gateway.
 | `GET` | `/api/v1/users` | Lista paginada | `200` | `ROLE_ADMIN` |
 | `GET` | `/api/v1/users?name=...` | Busca paginada por nome | `200` | `ROLE_ADMIN` |
 | `PUT` | `/api/v1/users/{id}` | Atualiza **nome e endereços** | `200` | Dono ou `ROLE_ADMIN` |
-| `PATCH` | `/api/v1/users/{id}/password` | Troca de senha | `204` | Dono ou `ROLE_ADMIN` |
+| `PATCH` | `/api/v1/users/{id}/password` | Troca de senha; derruba os JWT já emitidos, inclusive o da requisição | `204` | Dono ou `ROLE_ADMIN` |
 | `DELETE` | `/api/v1/users/{id}` | Exclui | `204` | Dono ou `ROLE_ADMIN` |
 
 **E-mail, login, senha e papéis são imutáveis pelo `PUT`.** A senha tem endpoint próprio; os
@@ -590,7 +591,7 @@ O campo **`type`** é o que distingue erros que compartilham o mesmo status — 
 | `/problems/invalid-password` | 400 | Senha atual incorreta ou confirmação divergente |
 | `/problems/invalid-password-reset-token` | 400 | Link de redefinição inválido, vencido ou já usado — a saída é pedir outro |
 | `/problems/authentication-failed` | 401 | Credenciais inválidas |
-| `/problems/missing-token` | 401 | Token ausente, expirado ou inválido |
+| `/problems/missing-token` | 401 | Token ausente, expirado, inválido ou emitido antes da última troca de senha |
 | `/problems/forbidden-operation` | 403 | Operação proibida em si (ex.: autocadastro pedindo `ROLE_ADMIN`) |
 | `/problems/review-not-allowed` | 403 | Avaliação sem negociação prévia — a porta se abre sozinha depois da primeira proposta |
 | `/problems/access-denied` | 403 | Recurso de outro usuário |
@@ -680,7 +681,7 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 ./mvnw test
 ```
 
-376 testes. A suíte cobre:
+382 testes. A suíte cobre:
 
 | Frente | O que garante |
 |--------|---------------|
@@ -703,10 +704,10 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 | `ListingReportControllerTest` | a assimetria da moderação: qualquer autenticado denuncia, só o administrador vê a fila e decide |
 | `DonationServiceTest`, `SupporterServiceTest`, `DonationControllerTest` | doador não confirma a própria doação, ranking só do que foi conferido, colocação entre páginas |
 | `RealtorSubscriptionServiceTest`, `RealtorSubscriptionControllerTest` | corretor não ativa o próprio destaque, renovação encadeada, fim do destaque |
-| `PasswordRecoveryServiceTest`, `AuthControllerTest` | resposta igual com e sem conta, token guardado como resumo e usado uma vez |
+| `PasswordRecoveryServiceTest`, `AuthControllerTest` | resposta igual com e sem conta, token guardado como resumo e usado uma vez, limite de envios por conta |
 | `RealtorProfileServiceTest` | perfil público só de corretor |
 | `GlobalExceptionHandlerTest` | pares status/`type` do contrato de erro |
-| `JwtServiceTest`, `UserSecurityTest`, `ListingSecurityTest`, `AuthenticationServiceTest` | token e autorização por posse |
+| `JwtServiceTest`, `JwtAuthenticationFilterTest`, `UserSecurityTest`, `ListingSecurityTest`, `AuthenticationServiceTest` | token, queda dos tokens após troca de senha e autorização por posse |
 | `EmailTest`, `ZipCodeTest`, `PhotoContentTest`, `NotificationContentTest`, `TextUtilsTest`, `ObjectUtilsTest`, `MoneyUtilsTest`, `TokenUtilsTest` | invariantes e normalização |
 
 > **Confira a contagem, não só o `BUILD SUCCESS`.** O Surefire 3.5.3 descarta silenciosamente
@@ -751,7 +752,7 @@ corretoria/
 │   ├── service/             # regras de negócio + portas de infraestrutura (StorageService, MailService)
 │   ├── util/                # TextUtils, ObjectUtils, MoneyUtils
 │   └── vo/                  # shared (Email, ZipCode, PhotoContent, NotificationContent) e v1 (request/response)
-├── src/main/resources/db/migration/   # V1 a V15 (Flyway)
+├── src/main/resources/db/migration/   # V1 a V16 (Flyway)
 └── src/test/java/com/corretoria/
 ```
 

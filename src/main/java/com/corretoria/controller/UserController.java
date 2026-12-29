@@ -216,7 +216,8 @@ public class UserController {
             summary = "Troca a senha",
             description = """
                     Exige a senha atual mesmo com o usuário já autenticado: um token vazado \
-                    não deve bastar para tomar a conta.""")
+                    não deve bastar para tomar a conta. Os JWT já emitidos deixam de valer, \
+                    inclusive o desta requisição: é preciso entrar de novo.""")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Senha alterada"),
             @ApiResponse(responseCode = "400",

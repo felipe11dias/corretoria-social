@@ -1043,6 +1043,43 @@
           }
         },
         {
+          "name": "Token anterior à troca de senha: recusado (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));",
+                  "pm.test('type missing-token', () => pm.expect(pm.response.json().type).to.include('/problems/missing-token'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Trocar a senha derruba os tokens já emitidos, inclusive o que fez a troca."
+          }
+        },
+        {
           "name": "Login com a senha NOVA: prova do efeito (200)",
           "event": [
             {

@@ -2,6 +2,7 @@ package com.corretoria.service;
 
 import com.corretoria.entity.User;
 import com.corretoria.repository.UserRepository;
+import com.corretoria.security.AuthenticatedUser;
 import com.corretoria.security.JwtService;
 import com.corretoria.util.TextUtils;
 import com.corretoria.vo.v1.request.LoginRequest;
@@ -50,9 +51,13 @@ public class AuthenticationService {
                 new UsernamePasswordAuthenticationToken(
                         resolveLogin(request.login()), request.password()));
 
-        String token = jwtService.generateToken(authentication.getName());
+        String token = issueToken((AuthenticatedUser) authentication.getPrincipal());
 
         return AuthResponse.bearer(token, jwtService.expiration());
+    }
+
+    private String issueToken(AuthenticatedUser user) {
+        return jwtService.generateToken(user.getUsername(), user.getTokenVersion());
     }
 
     /**

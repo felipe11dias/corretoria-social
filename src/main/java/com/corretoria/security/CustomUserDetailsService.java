@@ -1,10 +1,10 @@
 package com.corretoria.security;
 
 import com.corretoria.entity.Role;
+import com.corretoria.entity.User;
 import com.corretoria.repository.UserRepository;
 import java.util.List;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -29,23 +29,20 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String login) {
+    public AuthenticatedUser loadUserByUsername(String login) {
         return userRepository.findByLogin(login)
-                .map(this::toUserDetails)
+                .map(this::toAuthenticatedUser)
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciais inválidas"));
     }
 
-    private UserDetails toUserDetails(com.corretoria.entity.User user) {
+    private AuthenticatedUser toAuthenticatedUser(User user) {
         List<SimpleGrantedAuthority> authorities = user.getRoles().stream()
                 .map(Role::getName)
                 .map(Enum::name)
                 .map(SimpleGrantedAuthority::new)
                 .toList();
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getLogin())
-                .password(user.getPassword())
-                .authorities(authorities)
-                .build();
+        return new AuthenticatedUser(
+                user.getLogin(), user.getPassword(), authorities, user.getTokenVersion());
     }
 }

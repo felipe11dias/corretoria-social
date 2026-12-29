@@ -50,6 +50,7 @@ usuário**. Um conceito = um termo. Sempre.
 | Papel de autorização | `role` / `Role` / `RoleName` | `permission`, `profile`, `perfil`, `papel` |
 | Endereço | `address` / `Address` | `location`, `endereco` |
 | Token de redefinição de senha | `passwordResetToken` | `recoveryToken`, `resetCode` |
+| Versão dos tokens JWT do usuário | `tokenVersion` / `token_version` | `sessionVersion`, `jwtVersion`, `credentialsVersion` |
 
 > ⚠️ **O papel do corretor é `ROLE_REALTOR`.** `ROLE_OWNER` não existe no projeto; qualquer
 > ocorrência dele no código é bug. `owner` também não é sinônimo aceitável de corretor.
