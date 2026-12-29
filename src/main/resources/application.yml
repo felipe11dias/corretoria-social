@@ -58,6 +58,18 @@ corretoria:
     base-uri: ${PROBLEM_BASE_URI:https://api.corretoria.app}
   mail:
     from: ${MAIL_FROM:nao-responda@corretoria.app}
+  password-reset:
+    # Página do frontend que recebe o token e pede a senha nova.
+    url: ${PASSWORD_RESET_URL:http://localhost:5173/redefinir-senha}
+    expiration-in-minutes: ${PASSWORD_RESET_EXPIRATION:30}
+  payment:
+    # Quem recebe doações e assinaturas. Vazio: o pedido é registrado sem instrução de Pix.
+    pix-key: ${PAYMENT_PIX_KEY:}
+    receiver-name: ${PAYMENT_RECEIVER_NAME:}
+  subscription:
+    # Valores de exemplo: o preço de verdade é decisão de negócio e vem do ambiente.
+    price: ${SUBSCRIPTION_PRICE:49.90}
+    period-in-days: ${SUBSCRIPTION_PERIOD:30}
   storage:
     # Endereço usado pela aplicação; dentro do compose o host é o nome do serviço (storage).
     endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}

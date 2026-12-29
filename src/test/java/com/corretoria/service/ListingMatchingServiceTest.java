@@ -16,6 +16,7 @@ import com.corretoria.enums.OperationType;
 import com.corretoria.event.ListingPublishedEvent;
 import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.SavedSearchRepository;
+import com.corretoria.vo.shared.NotificationContent;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +48,7 @@ class ListingMatchingServiceTest {
     private ListingMatchingService listingMatchingService;
 
     @Captor
-    private ArgumentCaptor<String> messageCaptor;
+    private ArgumentCaptor<NotificationContent> contentCaptor;
 
     private static Listing aListing() {
         Listing listing = new Listing();
@@ -91,18 +92,18 @@ class ListingMatchingServiceTest {
             listingMatchingService.onListingPublished(new ListingPublishedEvent(LISTING_ID));
 
             then(notificationService).should()
-                    .notify(eq(first.getCustomer()), eq(NotificationType.SEARCH_MATCH), any());
+                    .notify(eq(first.getCustomer()), any(NotificationContent.class));
             then(notificationService).should()
-                    .notify(eq(second.getCustomer()), eq(NotificationType.SEARCH_MATCH), any());
+                    .notify(eq(second.getCustomer()), any(NotificationContent.class));
         }
 
         @Test
-        @DisplayName("onListingPublished - mensagem cita a busca e os dados do anúncio")
-        void shouldDescribeSearchAndListingInMessage() {
+        @DisplayName("onListingPublished - aviso leva a mensagem pronta e os dados do anúncio e da busca")
+        void shouldDescribeSearchAndListing() {
             // A mensagem é gravada pronta: o histórico continua legível mesmo que o anúncio
             // mude de preço ou saia do ar depois.
             Listing listing = aListing();
-            SavedSearch savedSearch = aSavedSearch(1L, "Apartamento na Aldeota");
+            SavedSearch savedSearch = aSavedSearch(1L, "Procuro na Aldeota");
 
             given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
             given(savedSearchRepository.findMatching(LISTING_ID))
@@ -110,12 +111,15 @@ class ListingMatchingServiceTest {
 
             listingMatchingService.onListingPublished(new ListingPublishedEvent(LISTING_ID));
 
-            then(notificationService).should().notify(any(), any(), messageCaptor.capture());
-            assertThat(messageCaptor.getValue())
-                    .contains("Apartamento na Aldeota")
-                    .contains("450000.00")
-                    .contains("Fortaleza")
-                    .contains("/api/v1/listings/10");
+            then(notificationService).should().notify(any(), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(NotificationContent.of(
+                    NotificationType.SEARCH_MATCH,
+                    "Um anúncio novo casou com a sua busca \"Procuro na Aldeota\": "
+                            + "Apartamento na Aldeota — R$ 450.000,00, em Aldeota, Fortaleza/CE.")
+                    .withListingId(LISTING_ID)
+                    .withListingTitle("Apartamento na Aldeota")
+                    .withSavedSearchTitle("Procuro na Aldeota")
+                    .withAmount(new BigDecimal("450000.00")));
         }
 
         @Test

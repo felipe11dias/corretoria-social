@@ -23,6 +23,8 @@ public enum ProblemType {
     INVALID_PROPOSAL("invalid-proposal", "Proposta inválida"),
     REVIEW_NOT_ALLOWED("review-not-allowed", "Avaliação não permitida"),
     INVALID_PASSWORD("invalid-password", "Senha inválida"),
+    INVALID_PASSWORD_RESET_TOKEN(
+            "invalid-password-reset-token", "Link de redefinição inválido"),
     AUTHENTICATION_FAILED("authentication-failed", "Falha na autenticação"),
     MISSING_TOKEN("missing-token", "Não autenticado"),
     FORBIDDEN_OPERATION("forbidden-operation", "Operação não permitida"),

@@ -104,8 +104,8 @@ class RealtorPostControllerTest {
 
     private static RealtorPostResponse aResponse() {
         return new RealtorPostResponse(POST_ID,
-                new RealtorSummaryResponse(REALTOR_ID, "Joao Silva"),
-                "O mercado da Aldeota em agosto", 3, List.of(), null, null);
+                new RealtorSummaryResponse(REALTOR_ID, "Joao Silva", false),
+                "O mercado da Aldeota em agosto", 3, false, List.of(), null, null);
     }
 
     @Nested
@@ -144,7 +144,7 @@ class RealtorPostControllerTest {
         @WithAnonymousUser
         @DisplayName("GET /realtors/{id}/posts - mural é público - 200 sem token")
         void shouldAllowAnonymousReading() throws Exception {
-            given(realtorPostService.findByRealtor(anyLong(), any())).willReturn(Page.empty());
+            given(realtorPostService.findByRealtor(anyLong(), any(), any())).willReturn(Page.empty());
 
             mockMvc.perform(get(API + "/realtors/" + REALTOR_ID + "/posts"))
                     .andExpect(status().isOk());

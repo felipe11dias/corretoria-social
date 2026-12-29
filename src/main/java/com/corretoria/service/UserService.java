@@ -12,6 +12,7 @@ import com.corretoria.mapper.AddressMapper;
 import com.corretoria.mapper.UserMapper;
 import com.corretoria.repository.RoleRepository;
 import com.corretoria.repository.UserRepository;
+import com.corretoria.security.UserSecurity;
 import com.corretoria.vo.shared.Email;
 import com.corretoria.vo.shared.ZipCode;
 import com.corretoria.vo.v1.request.PasswordChangeRequest;
@@ -21,6 +22,7 @@ import com.corretoria.vo.v1.response.UserResponse;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,18 +41,21 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final AddressMapper addressMapper;
+    private final UserSecurity userSecurity;
 
     public UserService(
             UserRepository userRepository,
             RoleRepository roleRepository,
             PasswordEncoder passwordEncoder,
             UserMapper userMapper,
-            AddressMapper addressMapper) {
+            AddressMapper addressMapper,
+            UserSecurity userSecurity) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
         this.addressMapper = addressMapper;
+        this.userSecurity = userSecurity;
     }
 
     /**
@@ -124,6 +129,12 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse findById(Long id) {
         return userMapper.toResponse(getUserOrThrow(id));
+    }
+
+    /** Quem está autenticado, com os papéis: é o que diz ao cliente da API o que mostrar. */
+    @Transactional(readOnly = true)
+    public UserResponse findAuthenticated(Authentication authentication) {
+        return userMapper.toResponse(userSecurity.getAuthenticatedUser(authentication));
     }
 
     @Transactional(readOnly = true)

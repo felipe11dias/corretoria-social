@@ -12,15 +12,19 @@ Pacote raiz `com.corretoria`, versão 1.1.0.
 - **Fase 1, identidade:** concluída, com relatório e 41 evidências em `docs/evidencias/`.
 - **Fase 2, domínio:** os clusters A (anúncios), B (busca salva e notificações), C (propostas),
   D (social) e E (moderação) estão implementados e mesclados em `main`.
+- **Apoio e assinaturas:** doações com ranking público, destaque pago do corretor e recuperação de
+  senha estão implementados, fora dos cinco clusters.
 - **Falta o gate 2.F:** matriz de evidências por par (endpoint, retorno) dos cinco clusters e, em
   seguida, `relatorio-corretoria-v2_0.md`. As evidências existentes cobrem só a Fase 1.
-- **Suíte:** 299 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
+- **Suíte:** 376 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
 
 O domínio está funcional, mas o projeto ainda não está pronto para produção:
 
 - Não há CI: o build só é verificado localmente.
 - Não há teste automatizado contra banco, storage ou SMTP reais.
-- `PasswordResetToken` tem entidade, tabela e repository, mas nenhum service ou endpoint.
+- Não há gateway de pagamento: o administrador confere o Pix e confirma à mão. Preço e duração do
+  plano no `application.yml` são valores de exemplo.
+- A recuperação de senha não tem limite de pedidos, e redefinir a senha não invalida JWT já emitido.
 - As migrations `V2` e `V3` criam usuários de demonstração com senha conhecida, e
   `JWT_SECRET` tem valor padrão de exemplo.
 
@@ -94,7 +98,8 @@ Padrões a seguir ao criar código:
 - Autocadastro nunca concede `ROLE_ADMIN`. O papel do corretor é `ROLE_REALTOR`.
 - Um usuário pode acumular papéis: não presuma que corretor e cliente são pessoas diferentes.
 - `Response` nunca expõe senha, hash ou token, exceto `AuthResponse`.
-- Leitura pública só em `PUBLIC_GET_ENDPOINTS` do `SecurityConfig`: catálogo, mural e avaliações.
+- Leitura pública só em `PUBLIC_GET_ENDPOINTS` do `SecurityConfig`: catálogo, mural,
+  avaliações, perfil do corretor, apoiadores e plano.
   A vitrine de procura exige token, porque revela o que a pessoa quer, onde e por quanto.
 
 **Anúncios**
@@ -111,6 +116,7 @@ Padrões a seguir ao criar código:
 
 **Propostas**
 - A direção é deduzida de quem está autenticado. O corretor precisa partir de uma busca pública.
+- O valor fica abaixo do dobro do preço pedido, nas duas direções.
 - A contraparte aceita ou recusa; quem propôs retira. Todo desfecho é definitivo.
 - Contraproposta é mensagem no thread, não um estado. Só os dois participantes têm acesso.
 
@@ -119,9 +125,16 @@ Padrões a seguir ao criar código:
   nova substitui a anterior.
 - Qualquer autenticado denuncia; só o administrador vê a fila e decide.
 - Decidir uma denúncia não altera o anúncio, e o corretor denunciado não é avisado.
+  Quem denunciou é avisado do desfecho, sem saber quem decidiu.
 
-**Fora do escopo atual:** chat livre, fechamento de transação ou comissão, destaque pago,
-assinaturas, aluguel de veículo e fila de aprovação de anúncios.
+**Apoio e assinaturas**
+- A API não movimenta dinheiro. Doação e assinatura nascem `PENDING`; só o administrador confirma.
+- O ranking só tem doação confirmada de quem aceitou aparecer.
+- O destaque pago é visual e identificado: não muda a ordem da busca nem permissão alguma.
+- Renovação começa quando o período atual termina. `users.highlighted_until` é a leitura rápida.
+
+**Fora do escopo atual:** chat livre, fechamento de transação ou comissão, cobrança
+automática, aluguel de veículo e fila de aprovação de anúncios.
 
 ## API e erros
 
@@ -135,16 +148,18 @@ assinaturas, aluguel de veículo e fila de aprovação de anúncios.
 
 ## Banco de dados
 
-- O schema muda só por migration, com `ddl-auto: validate`. A última é a `V10`; a próxima é a `V11`.
+- O schema muda só por migration, com `ddl-auto: validate`. A última é a `V15`; a próxima é a `V16`.
 - Nunca edite uma migration já aplicada.
 - Invariantes importantes também viram `CHECK` ou `UNIQUE`, com nome explícito
   (`pk_`, `fk_`, `uk_`, `ck_`, `idx_`).
 - Prefira JPQL; hoje não há consulta nativa no projeto.
 
-Dois defeitos que os testes com mock não pegaram:
+Três defeitos que os testes com mock não pegaram:
 
 - **`lower(:param)` com parâmetro nulo falha no PostgreSQL.** Normalize o critério em Java e
   aplique `lower` só na coluna (ver `ListingRepository.search`).
+- **`:data IS NULL` com data nula também falha**, porque o PostgreSQL não infere o tipo. Use
+  `cast(:data as LocalDateTime) IS NULL` (ver `highlightedAt` em `ListingRepository.search`).
 - **`save()` em entidade que já tem id é `merge`** e grava uma cópia do filho novo, que volta com
   `id: null`. Para devolver o id do filho, use `flush()` (ver `ListingService.addPhoto`).
 

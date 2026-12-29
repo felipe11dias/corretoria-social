@@ -15,6 +15,7 @@ public record RealtorPostResponse(
         RealtorSummaryResponse realtor,
         String content,
         long likeCount,
+        boolean likedByMe,
         List<RealtorPostCommentResponse> comments,
         LocalDateTime createdAt,
         LocalDateTime lastUpdatedAt) {

@@ -18,6 +18,12 @@ public class InvalidProposalException extends RuntimeException {
                 "Não é possível propor sobre o próprio anúncio");
     }
 
+    /** Proposta fora da realidade do anúncio: quase sempre um zero a mais. */
+    public static InvalidProposalException amountAboveLimit(String limit) {
+        return new InvalidProposalException(
+                "O valor da proposta deve ser menor que o dobro do preço pedido (" + limit + ")");
+    }
+
     public static InvalidProposalException listingIsNotActive() {
         return new InvalidProposalException(
                 "Só anúncios ativos aceitam proposta");

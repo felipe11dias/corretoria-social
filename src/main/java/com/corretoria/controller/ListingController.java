@@ -243,6 +243,25 @@ public class ListingController {
         return listingService.addPhoto(id, toPhotoContent(photo));
     }
 
+    @PatchMapping("/{id}/photos/{photoId}/cover")
+    @PreAuthorize(OWNER_OR_ADMIN)
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(
+            summary = "Escolhe a capa do anúncio",
+            description = "Troca a capa por uma foto já enviada. A ordem das fotos não muda.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Foto que virou capa"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content),
+            @ApiResponse(responseCode = "403", description = "Anúncio de outro corretor",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Anúncio ou foto inexistente",
+                    content = @Content)
+    })
+    public ListingPhotoResponse changeCover(@PathVariable Long id, @PathVariable Long photoId) {
+        return listingService.changeCover(id, photoId);
+    }
+
     @DeleteMapping("/{id}/photos/{photoId}")
     @PreAuthorize(OWNER_OR_ADMIN)
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -10,4 +10,6 @@ public interface RealtorPostLikeRepository extends JpaRepository<RealtorPostLike
     Optional<RealtorPostLike> findByPostIdAndUserId(Long postId, Long userId);
 
     long countByPostId(Long postId);
+
+    boolean existsByPostIdAndUserId(Long postId, Long userId);
 }

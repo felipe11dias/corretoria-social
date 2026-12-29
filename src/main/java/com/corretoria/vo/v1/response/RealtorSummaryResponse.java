@@ -7,5 +7,5 @@ package com.corretoria.vo.v1.response;
  * e-mail, login e endereços do corretor a qualquer visitante. Quem precisa do cadastro
  * completo consulta {@code /users/{id}}, que exige token e posse.
  */
-public record RealtorSummaryResponse(Long id, String name) {
+public record RealtorSummaryResponse(Long id, String name, boolean highlighted) {
 }

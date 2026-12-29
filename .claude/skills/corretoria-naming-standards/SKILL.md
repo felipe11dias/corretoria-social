@@ -77,6 +77,21 @@ usuário**. Um conceito = um termo. Sempre.
 > `SearchRequestCreationRequest` como VO de criação — "Request" duplicado. `SavedSearch`
 > também é o termo consagrado no setor.
 
+### 1.2 Apoio e destaque pago
+
+| Conceito (PT) | Termo canônico (código) | Proibido usar |
+|---------------|-------------------------|---------------|
+| Doação a quem mantém o site | `donation` / `Donation` | `contribution`, `tip`, `doacao` |
+| Quem doou | `donor` (na doação) | `payer`, `sponsor` |
+| Apoiador (doador com nome na lista pública) | `supporter` / `SupporterResponse` | `patron`, `backer`, `apoiador` |
+| Assinatura do corretor | `realtorSubscription` / `RealtorSubscription` | `membership`, `premium`, `assinatura` |
+| Plano (preço e período) | `plan` / `SubscriptionPlanResponse` | `tier`, `package` |
+| Destaque pago | `highlighted` / `highlightedUntil` | `featured`, `promoted`, `sponsored` |
+| Instrução de pagamento | `paymentInstruction` | `billing`, `checkout` |
+
+> `subscription` é só a assinatura paga do corretor. Quem segue um corretor continua sendo
+> `follow`: usar o mesmo termo para as duas coisas confundiria vínculo gratuito com cobrança.
+
 O armazenamento de arquivo é `storage` / `StorageService` / `storageKey`; nunca `bucket`,
 `file`, `upload` ou `s3` no nome de artefato de domínio (`s3` só aparece em configuração da
 infraestrutura, sob `corretoria.storage.*`).

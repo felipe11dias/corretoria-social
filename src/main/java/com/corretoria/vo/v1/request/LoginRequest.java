@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotBlank;
  */
 public record LoginRequest(
 
-        @NotBlank(message = "O login é obrigatório")
+        @NotBlank(message = "Informe o e-mail ou o login")
         String login,
 
         @NotBlank(message = "A senha é obrigatória")

@@ -151,7 +151,7 @@ class ListingServiceTest {
 
     private static ListingSearchRequest aSearchRequest(ListingStatus status, Long realtorId) {
         return new ListingSearchRequest(null, null, status, realtorId, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     private static ListingResponse aListingResponse() {
@@ -403,7 +403,7 @@ class ListingServiceTest {
             given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
             given(listingRepository.search(any(), any(), any(), any(), any(), any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any())).willReturn(org.springframework.data.domain.Page.empty());
+                    any(), any(), any())).willReturn(org.springframework.data.domain.Page.empty());
 
             listingService.search(aSearchRequest(null, null),
                     org.springframework.data.domain.Pageable.unpaged(), null);
@@ -411,7 +411,7 @@ class ListingServiceTest {
             then(listingRepository).should().search(
                     org.mockito.ArgumentMatchers.eq(ListingStatus.ACTIVE),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any(), any(), any(), any(), any(), any());
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
         }
 
         @Test
@@ -440,14 +440,14 @@ class ListingServiceTest {
             given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
             given(listingRepository.search(any(), any(), any(), any(), any(), any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any())).willReturn(org.springframework.data.domain.Page.empty());
+                    any(), any(), any())).willReturn(org.springframework.data.domain.Page.empty());
 
             listingService.search(aSearchRequest(ListingStatus.PAUSED, REALTOR_ID),
                     org.springframework.data.domain.Pageable.unpaged(), authentication);
 
             then(listingRepository).should().search(any(), any(), any(), any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any());
+                    any(), any(), any(), any(), any());
         }
 
         @Test
@@ -469,7 +469,7 @@ class ListingServiceTest {
         void shouldRejectRadiusWithoutCoordinates() {
             ListingSearchRequest request = new ListingSearchRequest(null, null, null, null, null,
                     null, null, null, null, null, null, null, null, null, null, null,
-                    null, null, 10);
+                    null, null, null, null, 10);
 
             assertThatThrownBy(() -> listingService.search(
                     request, org.springframework.data.domain.Pageable.unpaged(), null))
@@ -482,7 +482,7 @@ class ListingServiceTest {
         void shouldRejectInvertedPriceRange() {
             ListingSearchRequest request = new ListingSearchRequest(null, null, null, null, null,
                     null, null, new BigDecimal("500000"), new BigDecimal("100000"), null, null,
-                    null, null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null, null);
 
             assertThatThrownBy(() -> listingService.search(
                     request, org.springframework.data.domain.Pageable.unpaged(), null))
@@ -559,6 +559,41 @@ class ListingServiceTest {
                     .hasMessageContaining("20");
 
             then(storageService).should(never()).store(any(), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("changeCover")
+    class ChangeCover {
+
+        @Test
+        @DisplayName("changeCover - foto do anúncio - vira a única capa, sem mudar de posição")
+        void shouldLeaveExactlyOneCover() {
+            Listing listing = aListing(ListingType.PROPERTY);
+            ListingPhoto previous = aPhoto(1L, 1, true);
+            ListingPhoto chosen = aPhoto(2L, 2, false);
+            listing.addPhoto(previous);
+            listing.addPhoto(chosen);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+
+            listingService.changeCover(LISTING_ID, 2L);
+
+            assertThat(chosen.isCover()).isTrue();
+            assertThat(chosen.getPosition()).isEqualTo(2);
+            assertThat(previous.isCover()).isFalse();
+        }
+
+        @Test
+        @DisplayName("changeCover - foto de outro anúncio - lança ResourceNotFoundException")
+        void shouldRejectPhotoFromAnotherListing() {
+            Listing listing = aListing(ListingType.PROPERTY);
+            ListingPhoto cover = aPhoto(1L, 1, true);
+            listing.addPhoto(cover);
+            given(listingRepository.findById(LISTING_ID)).willReturn(Optional.of(listing));
+
+            assertThatThrownBy(() -> listingService.changeCover(LISTING_ID, 99L))
+                    .isInstanceOf(ResourceNotFoundException.class);
+            assertThat(cover.isCover()).isTrue();
         }
     }
 

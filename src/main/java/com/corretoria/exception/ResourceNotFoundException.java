@@ -17,6 +17,10 @@ public class ResourceNotFoundException extends RuntimeException {
         return new ResourceNotFoundException("Usuário não encontrado: " + id);
     }
 
+    public static ResourceNotFoundException realtor(Long id) {
+        return new ResourceNotFoundException("Corretor não encontrado: " + id);
+    }
+
     public static ResourceNotFoundException role(Object name) {
         return new ResourceNotFoundException("Papel não encontrado: " + name);
     }
@@ -43,6 +47,18 @@ public class ResourceNotFoundException extends RuntimeException {
 
     public static ResourceNotFoundException realtorPost(Long id) {
         return new ResourceNotFoundException("Publicação não encontrada: " + id);
+    }
+
+    public static ResourceNotFoundException realtorPostComment(Long id) {
+        return new ResourceNotFoundException("Comentário não encontrado: " + id);
+    }
+
+    public static ResourceNotFoundException donation(Long id) {
+        return new ResourceNotFoundException("Doação não encontrada: " + id);
+    }
+
+    public static ResourceNotFoundException realtorSubscription(Long id) {
+        return new ResourceNotFoundException("Assinatura não encontrada: " + id);
     }
 
     public static ResourceNotFoundException listingReport(Long id) {

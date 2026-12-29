@@ -57,8 +57,8 @@ public class PasswordResetToken extends Auditable {
     @Column(name = "used", nullable = false)
     private boolean used;
 
-    protected PasswordResetToken() {
-        // exigido pelo JPA
+    /** Exigido pelo JPA (ver {@link User#User()}). */
+    public PasswordResetToken() {
     }
 
     public boolean isExpiredAt(LocalDateTime moment) {

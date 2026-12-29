@@ -9,9 +9,11 @@ import static org.mockito.Mockito.never;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.corretoria.enums.NotificationType;
+import com.corretoria.enums.ProposalStatus;
 import com.corretoria.exception.GlobalExceptionHandler;
 import com.corretoria.security.JwtAuthenticationEntryPoint;
 import com.corretoria.security.JwtAuthenticationFilter;
@@ -21,9 +23,11 @@ import com.corretoria.vo.v1.response.NotificationResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -35,6 +39,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
@@ -101,7 +106,15 @@ class NotificationControllerTest {
 
     private static NotificationResponse aResponse() {
         return new NotificationResponse(NOTIFICATION_ID, NotificationType.SEARCH_MATCH,
-                "Um anúncio novo casou com a sua busca", true, null);
+                "Um anúncio novo casou com a sua busca", true, null,
+                null, null, null, null, null, null, null, null, null, null);
+    }
+
+    private static NotificationResponse aProposalResponse() {
+        return new NotificationResponse(NOTIFICATION_ID, NotificationType.NEW_PROPOSAL,
+                "Nova proposta de R$ 134.000,00", false, null,
+                10L, 20L, null, null, 2L, "Maria", "Apartamento na Aldeota", null,
+                new BigDecimal("134000.00"), ProposalStatus.PENDING);
     }
 
     @Nested
@@ -127,6 +140,24 @@ class NotificationControllerTest {
             mockMvc.perform(get(NOTIFICATIONS))
                     .andExpect(status().isOk())
                     .andExpect(header().string("X-Corretoria-Unread-Count", "3"));
+        }
+
+        @Test
+        @WithMockUser(roles = "REALTOR")
+        @DisplayName("GET /notifications - aviso de proposta - expõe recurso e dados em campos próprios")
+        void shouldExposeRelatedResource() throws Exception {
+            given(notificationService.findMine(any(), any()))
+                    .willReturn(new PageImpl<>(List.of(aProposalResponse())));
+
+            mockMvc.perform(get(NOTIFICATIONS))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$..listingId").value(10))
+                    .andExpect(jsonPath("$..proposalId").value(20))
+                    .andExpect(jsonPath("$..actorId").value(2))
+                    .andExpect(jsonPath("$..actorName").value("Maria"))
+                    .andExpect(jsonPath("$..listingTitle").value("Apartamento na Aldeota"))
+                    .andExpect(jsonPath("$..amount").value(134000.00))
+                    .andExpect(jsonPath("$..proposalStatus").value("PENDING"));
         }
     }
 

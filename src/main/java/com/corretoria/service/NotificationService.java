@@ -7,6 +7,7 @@ import com.corretoria.exception.ResourceNotFoundException;
 import com.corretoria.mapper.NotificationMapper;
 import com.corretoria.repository.NotificationRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.response.NotificationResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,9 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
  * e o e-mail é entrega adicional. Um SMTP fora do ar não pode fazer o usuário perder o aviso —
  * por isso a falha de envio vira registro no log, e não exceção que desfaz a notificação.
  *
- * <p>Quem chama informa a mensagem já redigida: o texto pertence ao fato que originou o aviso
- * (anúncio compatível, proposta recebida), e centralizá-lo aqui obrigaria este serviço a
- * conhecer todos os domínios que notificam.
+ * <p>Quem chama informa o conteúdo pronto, com a mensagem já redigida: o texto pertence ao fato
+ * que originou o aviso (anúncio compatível, proposta recebida), e centralizá-lo aqui obrigaria
+ * este serviço a conhecer todos os domínios que notificam.
  */
 @Service
 public class NotificationService {
@@ -53,14 +54,12 @@ public class NotificationService {
 
     /** Registra o aviso e tenta entregá-lo também por e-mail. */
     @Transactional
-    public void notify(User recipient, NotificationType type, String message) {
-        Notification notification = new Notification();
+    public void notify(User recipient, NotificationContent content) {
+        Notification notification = notificationMapper.toEntity(content);
         notification.setRecipient(recipient);
-        notification.setType(type);
-        notification.setMessage(message);
 
         notificationRepository.save(notification);
-        sendEmail(recipient, type, message);
+        sendEmail(recipient, content.type(), content.message());
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +83,13 @@ public class NotificationService {
 
         notification.setRead(true);
         return notificationMapper.toResponse(notificationRepository.save(notification));
+    }
+
+    /** Marca como lidas todas as do usuário autenticado; idempotente. */
+    @Transactional
+    public void markAllAsRead(Authentication authentication) {
+        User recipient = userSecurity.getAuthenticatedUser(authentication);
+        notificationRepository.markAllAsRead(recipient.getId());
     }
 
     /**
@@ -112,6 +118,9 @@ public class NotificationService {
             case NEW_REVIEW -> "você recebeu uma avaliação";
             case NEW_FOLLOWER -> "você tem um novo seguidor";
             case LISTING_REPORTED -> "um anúncio foi denunciado";
+            case LISTING_REPORT_DECIDED -> "sua denúncia foi analisada";
+            case DONATION_CONFIRMED -> "recebemos a sua doação";
+            case SUBSCRIPTION_ACTIVATED -> "seus anúncios estão em destaque";
         };
     }
 }

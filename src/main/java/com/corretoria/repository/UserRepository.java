@@ -23,6 +23,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByLogin(String login);
 
+    /** Recebe o e-mail já em minúsculas, a forma em que ele é gravado. */
+    Optional<User> findByEmail(String email);
+
     Page<User> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
     /**

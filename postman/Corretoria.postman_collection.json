@@ -5,26 +5,94 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "adminToken", "value": "" },
-    { "key": "token", "value": "" },
-    { "key": "userId", "value": "" },
-    { "key": "otherUserId", "value": "1" },
-    { "key": "realtorToken", "value": "" },
-    { "key": "customerToken", "value": "" },
-    { "key": "realtorId", "value": "" },
-    { "key": "listingId", "value": "" },
-    { "key": "savedSearchId", "value": "" },
-    { "key": "matchListingId", "value": "" },
-    { "key": "negotiationListingId", "value": "" },
-    { "key": "proposalId", "value": "" },
-    { "key": "reviewId", "value": "" },
-    { "key": "favoriteId", "value": "" },
-    { "key": "postId", "value": "" },
-    { "key": "reportId", "value": "" },
-    { "key": "runId", "value": "" },
-    { "key": "senhaAtual", "value": "senhaSegura123" },
-    { "key": "senhaNova", "value": "novaSenha456" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "otherUserId",
+      "value": "1"
+    },
+    {
+      "key": "realtorToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "realtorId",
+      "value": ""
+    },
+    {
+      "key": "listingId",
+      "value": ""
+    },
+    {
+      "key": "savedSearchId",
+      "value": ""
+    },
+    {
+      "key": "matchListingId",
+      "value": ""
+    },
+    {
+      "key": "negotiationListingId",
+      "value": ""
+    },
+    {
+      "key": "proposalId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "favoriteId",
+      "value": ""
+    },
+    {
+      "key": "postId",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "senhaAtual",
+      "value": "senhaSegura123"
+    },
+    {
+      "key": "senhaNova",
+      "value": "novaSenha456"
+    },
+    {
+      "key": "donationId",
+      "value": ""
+    },
+    {
+      "key": "subscriptionId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -51,12 +119,28 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"login\": \"admin.demo\",\n  \"password\": \"admin12345\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
             "description": "Administrador de demonstração, semeado pela migration V3. É a única via de obter ROLE_ADMIN, já que o autocadastro público o recusa."
           }
         },
@@ -77,9 +161,28 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"corretor.demo\",\n  \"password\": \"corretor12345\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"corretor.demo\",\n  \"password\": \"corretor12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
           }
         },
         {
@@ -99,9 +202,28 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"cliente.demo\",\n  \"password\": \"cliente12345\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"cliente.demo\",\n  \"password\": \"cliente12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
           }
         },
         {
@@ -123,10 +245,144 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"corretor.demo\",\n  \"password\": \"senha-errada\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"corretor.demo\",\n  \"password\": \"senha-errada\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
             "description": "A resposta é idêntica à de um login inexistente. Diferenciar os dois casos permitiria enumerar contas válidas."
+          }
+        },
+        {
+          "name": "Quem sou eu (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recuperação de senha: resposta igual com ou sem conta (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ninguem@corretoria.app\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/password-recovery",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password-recovery"
+              ]
+            },
+            "description": "O 202 não revela se o e-mail tem cadastro."
+          }
+        },
+        {
+          "name": "Redefinição com link inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('type próprio', () => pm.expect(pm.response.json().type).to.include('/problems/invalid-password-reset-token'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"token-que-nao-existe\",\n  \"newPassword\": \"novaSenha456\",\n  \"confirmPassword\": \"novaSenha456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/password-reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password-reset"
+              ]
+            }
           }
         }
       ]
@@ -170,12 +426,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Corretor Postman {{runId}}\",\n  \"email\": \"corretor.{{runId}}@email.com\",\n  \"login\": \"corretor.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\",\n  \"roles\": [\"ROLE_REALTOR\"],\n  \"addresses\": [\n    {\n      \"street\": \"Rua das Flores\",\n      \"number\": \"100\",\n      \"complement\": \"Sala 21\",\n      \"neighborhood\": \"Centro\",\n      \"city\": \"Fortaleza\",\n      \"state\": \"CE\",\n      \"zipCode\": \"60000-000\"\n    }\n  ]\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
             "description": "Endpoint público. Observe que o CEP entra com máscara e é gravado com 8 dígitos — a normalização é do VO ZipCode."
           }
         },
@@ -196,12 +467,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Cliente Postman {{runId}}\",\n  \"email\": \"cliente.{{runId}}@email.com\",\n  \"login\": \"cliente.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\",\n  \"roles\": [\"ROLE_CUSTOMER\"],\n  \"addresses\": []\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            }
           }
         },
         {
@@ -220,9 +506,28 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"corretor.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"corretor.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
           }
         },
         {
@@ -244,9 +549,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"login\": \"\",\n  \"password\": \"\",\n  \"roles\": []\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"login\": \"\",\n  \"password\": \"\",\n  \"roles\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            }
           }
         },
         {
@@ -266,12 +589,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Sósia\",\n  \"email\": \"CORRETOR.{{runId}}@EMAIL.COM\",\n  \"login\": \"sosia.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\",\n  \"roles\": [\"ROLE_REALTOR\"],\n  \"addresses\": []\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
             "description": "O e-mail difere do já cadastrado apenas na caixa. O 409 é evidência da regra de negócio: o VO Email normaliza para minúsculas antes da checagem de unicidade. Sem isso, este cadastro passaria."
           }
         },
@@ -292,12 +630,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Escalonamento\",\n  \"email\": \"escalonamento.{{runId}}@email.com\",\n  \"login\": \"escalonamento.{{runId}}\",\n  \"password\": \"{{senhaAtual}}\",\n  \"roles\": [\"ROLE_ADMIN\"],\n  \"addresses\": []\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
             "description": "Tentativa de escalonamento de privilégio pelo endpoint público. Recusada antes de qualquer acesso ao banco."
           }
         },
@@ -318,12 +671,28 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/users?name=Corretor",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "users"],
-              "query": [{ "key": "name", "value": "Corretor" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Corretor"
+                }
+              ]
             }
           }
         },
@@ -344,12 +713,28 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/users?name=Corretor",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "users"],
-              "query": [{ "key": "name", "value": "Corretor" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Corretor"
+                }
+              ]
             },
             "description": "Consultar a coleção de usuários é responsabilidade do administrador. Um corretor autenticado recebe 403."
           }
@@ -371,15 +756,35 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/users?page=0&size=10&sort=name,asc",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "users"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
               "query": [
-                { "key": "page", "value": "0" },
-                { "key": "size", "value": "10" },
-                { "key": "sort", "value": "name,asc" }
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "name,asc"
+                }
               ]
             }
           }
@@ -401,8 +806,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}"
+              ]
+            }
           }
         },
         {
@@ -422,8 +843,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{otherUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{otherUserId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{otherUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{otherUserId}}"
+              ]
+            },
             "description": "A barreira contra IDOR: um token válido não basta para ler o cadastro de outra pessoa trocando o id da URL."
           }
         },
@@ -434,14 +871,32 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{otherUserId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{otherUserId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{otherUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{otherUserId}}"
+              ]
+            },
             "description": "Mesmo recurso da requisição anterior. O administrador acessa qualquer cadastro."
           }
         },
@@ -468,14 +923,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Corretor Postman {{runId}} Atualizado\",\n  \"addresses\": [\n    {\n      \"street\": \"Avenida Dom Luis\",\n      \"number\": \"500\",\n      \"complement\": null,\n      \"neighborhood\": \"Meireles\",\n      \"city\": \"Fortaleza\",\n      \"state\": \"CE\",\n      \"zipCode\": \"60160-230\"\n    }\n  ]\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}"
+              ]
+            },
             "description": "A atualização altera apenas nome e endereços. E-mail e login são imutáveis após o cadastro, assim como a senha e os papéis."
           }
         },
@@ -497,11 +969,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Fantasma\",\n  \"addresses\": []\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/users/999999", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "999999"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fantasma\",\n  \"addresses\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "999999"
+              ]
+            }
           }
         },
         {
@@ -521,14 +1013,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"currentPassword\": \"{{senhaAtual}}\",\n  \"newPassword\": \"{{senhaNova}}\",\n  \"confirmPassword\": \"{{senhaNova}}\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}/password", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "password"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "password"
+              ]
+            },
             "description": "Exige a senha atual mesmo com o usuário já autenticado: um token vazado não deve bastar para tomar a conta."
           }
         },
@@ -548,9 +1058,28 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"corretor.{{runId}}\",\n  \"password\": \"{{senhaNova}}\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"corretor.{{runId}}\",\n  \"password\": \"{{senhaNova}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
             "description": "O 204 anterior prova que a requisição foi aceita, não que a senha mudou. Este login é a evidência do efeito."
           }
         },
@@ -572,14 +1101,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"currentPassword\": \"senha-que-nao-e-a-atual\",\n  \"newPassword\": \"outraSenha789\",\n  \"confirmPassword\": \"outraSenha789\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}/password", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "password"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "password"
+              ]
+            }
           }
         },
         {
@@ -589,14 +1136,32 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"]
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}"
+              ]
+            },
             "description": "Remove também endereços e vínculos de papel, por cascade."
           }
         },
@@ -617,8 +1182,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}"
+              ]
+            },
             "description": "Consultado pelo administrador, para provar que o registro sumiu de fato — e não apenas que o dono perdeu o acesso."
           }
         }
@@ -654,14 +1235,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Apartamento na Aldeota\",\n  \"description\": \"Três quartos, nascente, dois vagas cobertas.\",\n  \"price\": 450000.00,\n  \"neighborhood\": \"Aldeota\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7327,\n  \"longitude\": -38.5270,\n  \"property\": {\n    \"propertyType\": \"APARTMENT\",\n    \"totalArea\": 90.00,\n    \"bedrooms\": 3,\n    \"bathrooms\": 2,\n    \"garageSpots\": 2,\n    \"condominiumFee\": 450.00,\n    \"iptu\": 1200.00,\n    \"amenities\": [\"POOL\", \"ELEVATOR\", \"GYM\"]\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            },
             "description": "O corpo não tem campo de corretor: o dono é resolvido a partir do token. Aceitar o id do dono no payload permitiria publicar em nome de outro."
           }
         },
@@ -683,14 +1280,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Tentativa de cliente\",\n  \"description\": \"Cliente busca e negocia, mas nunca oferta.\",\n  \"price\": 100000.00,\n  \"neighborhood\": \"Centro\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7300,\n  \"longitude\": -38.5200,\n  \"property\": {\n    \"propertyType\": \"HOUSE\",\n    \"totalArea\": 120.00\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            },
             "description": "Regra 1 da Fase 2: só corretor oferta."
           }
         },
@@ -711,12 +1324,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Sem token\",\n  \"description\": \"Ler o catálogo é livre; publicar não.\",\n  \"price\": 100000.00,\n  \"neighborhood\": \"Centro\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.73,\n  \"longitude\": -38.52,\n  \"property\": { \"propertyType\": \"HOUSE\", \"totalArea\": 120.00 }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            },
             "description": "A abertura do catálogo vale só para leitura."
           }
         },
@@ -738,14 +1366,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"VEHICLE\",\n  \"operationType\": \"RENT\",\n  \"title\": \"Fiat Argo 2023\",\n  \"description\": \"Aluguel de automóvel é operação de locadora.\",\n  \"price\": 300.00,\n  \"neighborhood\": \"Meireles\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7250,\n  \"longitude\": -38.4900,\n  \"vehicle\": {\n    \"vehicleType\": \"CAR\",\n    \"brand\": \"Fiat\",\n    \"model\": \"Argo\",\n    \"color\": \"Prata\",\n    \"manufactureYear\": 2022,\n    \"modelYear\": 2023,\n    \"mileageKm\": 30000,\n    \"fuelType\": \"FLEX\",\n    \"transmission\": \"AUTOMATIC\",\n    \"condition\": \"USED\"\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            },
             "description": "Cada campo é válido isoladamente; a combinação é que não existe no domínio — por isso o type é invalid-listing, e não validation-error. A mesma regra está no CHECK ck_listings_vehicle_only_sale."
           }
         },
@@ -767,14 +1411,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Imóvel com detalhamento de veículo\",\n  \"description\": \"Um anúncio tem exatamente um detalhamento.\",\n  \"price\": 200000.00,\n  \"neighborhood\": \"Centro\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.73,\n  \"longitude\": -38.52,\n  \"vehicle\": {\n    \"vehicleType\": \"CAR\",\n    \"brand\": \"Fiat\",\n    \"model\": \"Argo\",\n    \"color\": \"Prata\",\n    \"manufactureYear\": 2022,\n    \"modelYear\": 2023,\n    \"mileageKm\": 30000,\n    \"fuelType\": \"FLEX\",\n    \"transmission\": \"AUTOMATIC\",\n    \"condition\": \"USED\"\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            }
           }
         },
         {
@@ -796,12 +1456,27 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?type=PROPERTY&city=Fortaleza&maxPrice=500000",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
               "query": [
-                { "key": "type", "value": "PROPERTY" },
-                { "key": "city", "value": "Fortaleza" },
-                { "key": "maxPrice", "value": "500000" }
+                {
+                  "key": "type",
+                  "value": "PROPERTY"
+                },
+                {
+                  "key": "city",
+                  "value": "Fortaleza"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "500000"
+                }
               ]
             },
             "description": "Filtros combináveis, todos opcionais. Sem filtro de situação, só anúncios ACTIVE."
@@ -826,12 +1501,27 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?latitude=-3.7327&longitude=-38.5270&radiusKm=5",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
               "query": [
-                { "key": "latitude", "value": "-3.7327" },
-                { "key": "longitude", "value": "-38.5270" },
-                { "key": "radiusKm", "value": "5" }
+                {
+                  "key": "latitude",
+                  "value": "-3.7327"
+                },
+                {
+                  "key": "longitude",
+                  "value": "-38.5270"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5"
+                }
               ]
             },
             "description": "Distância por Haversine, com recorte prévio por faixa de latitude para usar o índice."
@@ -856,9 +1546,20 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?radiusKm=5",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
-              "query": [{ "key": "radiusKm", "value": "5" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "radiusKm",
+                  "value": "5"
+                }
+              ]
             },
             "description": "Raio sem centro não define recorte nenhum."
           }
@@ -882,9 +1583,20 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?status=PAUSED",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
-              "query": [{ "key": "status", "value": "PAUSED" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PAUSED"
+                }
+              ]
             },
             "description": "Pausar tira o anúncio da vitrine; listá-lo pelo filtro de situação anularia a decisão do corretor."
           }
@@ -911,7 +1623,18 @@
           ],
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
             "description": "O catálogo é aberto, então o corretor aparece resumido: e-mail, login e endereços continuam exigindo token e posse."
           }
         },
@@ -933,14 +1656,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationType\": \"SALE\",\n  \"title\": \"Sequestro de anúncio\",\n  \"description\": \"Trocar o id da URL não dá posse do recurso.\",\n  \"price\": 1.00,\n  \"neighborhood\": \"Aldeota\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7327,\n  \"longitude\": -38.5270,\n  \"property\": { \"propertyType\": \"APARTMENT\", \"totalArea\": 90.00 }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
             "description": "Barreira de IDOR do anúncio: @listingSecurity.isOwner."
           }
         },
@@ -965,14 +1705,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"operationType\": \"SALE\",\n  \"title\": \"Apartamento na Aldeota (reformado)\",\n  \"description\": \"Três quartos, nascente, reformado em 2026.\",\n  \"price\": 470000.00,\n  \"neighborhood\": \"Aldeota\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7327,\n  \"longitude\": -38.5270,\n  \"property\": {\n    \"propertyType\": \"APARTMENT\",\n    \"totalArea\": 92.00,\n    \"bedrooms\": 3,\n    \"bathrooms\": 2,\n    \"garageSpots\": 2,\n    \"amenities\": [\"POOL\", \"ELEVATOR\", \"BALCONY\"]\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
             "description": "O tipo não vai no corpo: é imutável. O detalhamento enviado tem de corresponder ao tipo já registrado."
           }
         },
@@ -993,8 +1750,26 @@
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/999999", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "photos", "999999"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "photos",
+                "999999"
+              ]
+            },
             "description": "O envio de foto é multipart e exige escolher um arquivo local, então fica fora da execução automática — use o Swagger ou:\n\ncurl -H \"Authorization: Bearer $TOKEN\" -F \"photo=@fachada.jpg\" http://localhost:8080/api/v1/listings/1/photos"
           }
         },
@@ -1015,11 +1790,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PAUSED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PAUSED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "status"
+              ]
+            },
             "description": "Transição de estado tem endpoint próprio: pausar não é editar conteúdo."
           }
         },
@@ -1113,11 +1909,23 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?realtorId={{realtorId}}&size=100",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
               "query": [
-                { "key": "realtorId", "value": "{{realtorId}}" },
-                { "key": "size", "value": "100" }
+                {
+                  "key": "realtorId",
+                  "value": "{{realtorId}}"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
               ]
             },
             "description": "Evidência de efeito: o 200 do PATCH prova que a requisição foi aceita, não que o anúncio saiu da vitrine."
@@ -1142,15 +1950,35 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings?status=PAUSED&realtorId={{realtorId}}&size=100",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "listings"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
               "query": [
-                { "key": "status", "value": "PAUSED" },
-                { "key": "realtorId", "value": "{{realtorId}}" },
-                { "key": "size", "value": "100" }
+                {
+                  "key": "status",
+                  "value": "PAUSED"
+                },
+                {
+                  "key": "realtorId",
+                  "value": "{{realtorId}}"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
               ]
             },
             "description": "O outro lado da regra: negado ao visitante, permitido ao dono que filtra os próprios anúncios."
@@ -1173,11 +2001,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"REMOVED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REMOVED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "status"
+              ]
+            },
             "description": "Não existe DELETE de anúncio: REMOVED é a aposentadoria, e mantém o histórico de propostas e denúncias que os clusters seguintes vão pendurar nele."
           }
         }
@@ -1210,14 +2059,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"visibility\": \"PRIVATE\",\n  \"title\": \"Procuro apartamento na Aldeota\",\n  \"operationType\": \"SALE\",\n  \"maxPrice\": 600000.00,\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"propertyCriteria\": {\n    \"propertyType\": \"APARTMENT\",\n    \"minBedrooms\": 2\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches"
+              ]
+            },
             "description": "Critério ausente significa \"qualquer valor\" — é a regra do catálogo ao contrário."
           }
         },
@@ -1239,14 +2104,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"visibility\": \"PRIVATE\",\n  \"title\": \"Corretor tentando procurar\",\n  \"city\": \"Fortaleza\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches"
+              ]
+            },
             "description": "Quem oferta não usa a vitrine de procura: corretor publica, cliente procura."
           }
         },
@@ -1268,14 +2149,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"visibility\": \"PRIVATE\",\n  \"title\": \"Imóvel com critério de carro\",\n  \"vehicleCriteria\": { \"brand\": \"Fiat\" }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches"
+              ]
+            }
           }
         },
         {
@@ -1296,14 +2193,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"visibility\": \"PRIVATE\",\n  \"title\": \"Raio sem centro\",\n  \"radiusKm\": 5\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches"
+              ]
+            },
             "description": "A mesma regra está no CHECK ck_saved_searches_radius_center."
           }
         },
@@ -1324,8 +2237,23 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches"
+              ]
+            }
           }
         },
         {
@@ -1345,7 +2273,18 @@
           ],
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches/public", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches", "public"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches",
+                "public"
+              ]
+            },
             "description": "Diferente do catálogo de anúncios: procura não é vitrine aberta a visitante anônimo."
           }
         },
@@ -1367,14 +2306,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"visibility\": \"PUBLIC\",\n  \"title\": \"Procuro apartamento na Aldeota, 2+ quartos\",\n  \"active\": true,\n  \"operationType\": \"SALE\",\n  \"maxPrice\": 600000.00,\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"propertyCriteria\": {\n    \"propertyType\": \"APARTMENT\",\n    \"minBedrooms\": 2\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches", "{{savedSearchId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches",
+                "{{savedSearchId}}"
+              ]
+            },
             "description": "O tipo não vai no corpo: é imutável, como no anúncio."
           }
         },
@@ -1401,8 +2357,30 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches/public?size=100", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches", "public"], "query": [{ "key": "size", "value": "100" }] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches/public?size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches",
+                "public"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            },
             "description": "Mercado reverso: é aqui que o corretor descobre quem está procurando o quê."
           }
         },
@@ -1425,14 +2403,30 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Apartamento 2 quartos na Aldeota\",\n  \"description\": \"Compatível com a busca salva criada acima.\",\n  \"price\": 520000.00,\n  \"neighborhood\": \"Aldeota\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7330,\n  \"longitude\": -38.5280,\n  \"property\": {\n    \"propertyType\": \"APARTMENT\",\n    \"totalArea\": 75.00,\n    \"bedrooms\": 2,\n    \"bathrooms\": 1\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            },
             "description": "O casamento roda depois do commit e em outra thread. Em desenvolvimento, o e-mail resultante aparece no Mailpit: http://localhost:8025"
           }
         },
@@ -1443,18 +2437,41 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
               }
             }
           ],
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"REMOVED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{matchListingId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{matchListingId}}", "status"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REMOVED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{matchListingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{matchListingId}}",
+                "status"
+              ]
+            }
           }
         },
         {
@@ -1475,14 +2492,31 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"visibility\": \"PRIVATE\",\n  \"title\": \"Sequestro de busca\",\n  \"active\": false\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches", "{{savedSearchId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches",
+                "{{savedSearchId}}"
+              ]
+            },
             "description": "Barreira de IDOR da busca salva: @savedSearchSecurity.isOwner."
           }
         },
@@ -1493,14 +2527,32 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"]
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "saved-searches", "{{savedSearchId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/saved-searches/{{savedSearchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "saved-searches",
+                "{{savedSearchId}}"
+              ]
+            },
             "description": "Remove também os critérios específicos, por cascade."
           }
         }
@@ -1527,7 +2579,17 @@
           ],
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/notifications", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            }
           }
         },
         {
@@ -1540,15 +2602,35 @@
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
                   "pm.test('cabeçalho com o total de não lidas', () =>",
-                  "  pm.expect(pm.response.headers.get('X-Corretoria-Unread-Count')).to.match(/^[0-9]+$/));"
+                  "  pm.expect(pm.response.headers.get('X-Corretoria-Unread-Count')).to.match(/^[0-9]+$/));",
+                  "const items = Object.values(pm.response.json()._embedded || {})[0] || [];",
+                  "pm.test('cada aviso expõe o recurso relacionado em campos próprios', () =>",
+                  "  items.forEach(item => pm.expect(item).to.include.all.keys(",
+                  "    'listingId', 'proposalId', 'reviewId', 'listingReportId', 'actorId', 'actorName',",
+                  "    'listingTitle', 'savedSearchTitle', 'amount', 'proposalStatus')));"
                 ]
               }
             }
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/notifications", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            },
             "description": "O total pendente vai no cabeçalho, não no corpo: o corpo é a página de notificações, e o total não é um item dela."
           }
         },
@@ -1569,9 +2651,61 @@
           ],
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/notifications/999999/read", "host": ["{{baseUrl}}"], "path": ["api", "v1", "notifications", "999999", "read"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/999999/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "999999",
+                "read"
+              ]
+            },
             "description": "Feito com o token de administrador de propósito: correspondência não tem supervisor. Id inexistente também responde 403, e não 404 — quem não é destinatário não descobre nem se a notificação existe."
+          }
+        },
+        {
+          "name": "Marca todas as próprias como lidas (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "read"
+              ]
+            }
           }
         }
       ]
@@ -1597,14 +2731,73 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"PROPERTY\",\n  \"operationType\": \"SALE\",\n  \"title\": \"Casa no Cocó para negociar\",\n  \"description\": \"Anuncio usado pela pasta de propostas.\",\n  \"price\": 750000.00,\n  \"neighborhood\": \"Coco\",\n  \"city\": \"Fortaleza\",\n  \"state\": \"CE\",\n  \"latitude\": -3.7420,\n  \"longitude\": -38.4800,\n  \"property\": {\n    \"propertyType\": \"HOUSE\",\n    \"totalArea\": 180.00,\n    \"bedrooms\": 4,\n    \"bathrooms\": 3\n  }\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Proposta pelo dobro do preço: recusada (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('type invalid-proposal', () => pm.expect(pm.response.json().type).to.include('/problems/invalid-proposal'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": {{negotiationListingId}},\n  \"amount\": 1500000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals"
+              ]
+            }
           }
         },
         {
@@ -1633,15 +2826,80 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"listingId\": {{negotiationListingId}},\n  \"amount\": 700000.00\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals"
+              ]
+            },
             "description": "O corpo não diz quem propõe: quem chama não é o dono do anúncio, logo é o cliente."
+          }
+        },
+        {
+          "name": "Corretor lê o aviso da proposta (200, com o recurso relacionado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const items = Object.values(pm.response.json()._embedded || {})[0] || [];",
+                  "const notice = items.find(item => item.type === 'NEW_PROPOSAL'",
+                  "  && item.proposalId === Number(pm.collectionVariables.get('proposalId')));",
+                  "pm.test('aviso aponta para a proposta e o anúncio', () => {",
+                  "  pm.expect(notice).to.be.an('object');",
+                  "  pm.expect(notice.listingId).to.eql(Number(pm.collectionVariables.get('negotiationListingId')));",
+                  "  pm.expect(notice.amount).to.be.above(0);",
+                  "  pm.expect(notice.proposalStatus).to.eql('PENDING');",
+                  "  pm.expect(notice.actorName).to.be.a('string');",
+                  "});",
+                  "pm.test('mensagem legível, sem caminho da API', () => {",
+                  "  pm.expect(notice.message).to.include('R$ ');",
+                  "  pm.expect(notice.message).to.not.include('/api/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
+            },
+            "description": "Título, valor, situação e nome vêm em campos próprios, fotografados no momento do aviso; os ids são o destino do link."
           }
         },
         {
@@ -1662,11 +2920,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACCEPTED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals", "{{proposalId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals",
+                "{{proposalId}}",
+                "status"
+              ]
+            },
             "description": "Aceitar é da contraparte. Sem essa separação, propor e aceitar seriam a mesma ação."
           }
         },
@@ -1687,8 +2966,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals", "{{proposalId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals",
+                "{{proposalId}}"
+              ]
+            },
             "description": "Com o token de administrador de propósito: negociação não tem plateia."
           }
         },
@@ -1712,14 +3007,34 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACCEPTED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals", "{{proposalId}}", "status"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals",
+                "{{proposalId}}",
+                "status"
+              ]
+            }
           }
-        }
-,
+        },
         {
           "name": "Segunda decisão sobre a mesma proposta (400)",
           "event": [
@@ -1738,11 +3053,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"REJECTED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals", "{{proposalId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals",
+                "{{proposalId}}",
+                "status"
+              ]
+            },
             "description": "Os três desfechos são definitivos: retomar é abrir uma proposta nova."
           }
         },
@@ -1767,11 +3103,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Combinado. Podemos assinar na proxima semana?\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/messages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals", "{{proposalId}}", "messages"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Combinado. Podemos assinar na proxima semana?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals/{{proposalId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals",
+                "{{proposalId}}",
+                "messages"
+              ]
+            },
             "description": "O thread continua aberto depois do desfecho: combinar detalhes de uma proposta aceita é conversa legítima. Contraproposta seria uma mensagem sugerindo outro valor."
           }
         },
@@ -1795,9 +3152,70 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/proposals?size=50", "host": ["{{baseUrl}}"], "path": ["api", "v1", "proposals"], "query": [{ "key": "size", "value": "50" }] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals?size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
             "description": "Uma lista só, com os dois papéis: aqui o usuário aparece como corretor dono do anúncio."
+          }
+        },
+        {
+          "name": "Só as aceitas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/proposals?status=ACCEPTED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "proposals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACCEPTED"
+                }
+              ]
+            }
           }
         },
         {
@@ -1807,18 +3225,41 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
               }
             }
           ],
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{negotiationListingId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{negotiationListingId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{negotiationListingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{negotiationListingId}}",
+                "status"
+              ]
+            },
             "description": "COMPLETED, e não REMOVED: o negócio saiu. É sinalização do corretor, sem registro de transação."
           }
         }
@@ -1828,6 +3269,74 @@
       "name": "Social",
       "description": "Cluster D da Fase 2. Reputação, favoritos, acompanhar corretor e mural.\n\nA avaliação é gated por interação real: só avalia quem já negociou com aquele corretor. Favoritar, seguir e curtir são PUT/DELETE idempotentes -- repetir a chamada não duplica nem vira 409.",
       "item": [
+        {
+          "name": "Perfil público do corretor, sem token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Posso avaliar? (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('já negociou', () => pm.expect(pm.response.json().eligible).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "reviews",
+                "mine"
+              ]
+            }
+          }
+        },
         {
           "name": "Cliente avalia o corretor com quem negociou (200)",
           "event": [
@@ -1847,11 +3356,32 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"score\": 5,\n  \"comment\": \"Atendimento impecavel.\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "reviews"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 5,\n  \"comment\": \"Atendimento impecavel.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "reviews"
+              ]
+            },
             "description": "Depende da proposta criada na pasta Propostas: sem negociacao previa, a resposta seria 403 review-not-allowed."
           }
         },
@@ -1872,7 +3402,19 @@
           ],
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "reviews"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "reviews"
+              ]
+            },
             "description": "Reputacao que so o dono enxerga nao ajuda ninguem a escolher com quem negociar."
           }
         },
@@ -1896,11 +3438,32 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"score\": 3,\n  \"comment\": \"Revisei minha opiniao.\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "reviews"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 3,\n  \"comment\": \"Revisei minha opiniao.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "reviews"
+              ]
+            },
             "description": "Uma avaliacao por par: o verbo e PUT justamente porque a operacao e idempotente."
           }
         },
@@ -1921,8 +3484,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "favorite"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "favorite"
+              ]
+            },
             "description": "Favoritar e marcar interesse: nao faz sentido para quem oferta."
           }
         },
@@ -1942,8 +3522,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "favorite"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "favorite"
+              ]
+            }
           }
         },
         {
@@ -1963,8 +3560,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "favorite"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "favorite"
+              ]
+            },
             "description": "Um botao de alternar precisa disso: repetir a chamada apos falha de rede nao pode virar 409."
           }
         },
@@ -1985,8 +3599,23 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/favorites", "host": ["{{baseUrl}}"], "path": ["api", "v1", "favorites"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "favorites"
+              ]
+            }
           }
         },
         {
@@ -1996,18 +3625,36 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"]
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "favorite"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/favorite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "favorite"
+              ]
+            },
             "description": "Desmarcar o que nao estava marcado tambem devolve 204 -- rode esta requisicao duas vezes para ver."
           }
-        }
-,
+        },
         {
           "name": "Cliente passa a acompanhar o corretor (200)",
           "event": [
@@ -2025,8 +3672,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/follow", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "follow"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "follow"
+              ]
+            },
             "description": "O corretor e notificado apenas quando o vinculo nasce: um cliente indeciso nao deve encher a caixa dele."
           }
         },
@@ -2047,8 +3711,23 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/follows", "host": ["{{baseUrl}}"], "path": ["api", "v1", "follows"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/follows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "follows"
+              ]
+            }
           }
         },
         {
@@ -2069,11 +3748,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"content\": \"O mercado da Aldeota neste mes: procura alta por 2 quartos.\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "posts"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"O mercado da Aldeota neste mes: procura alta por 2 quartos.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "posts"
+              ]
+            }
           }
         },
         {
@@ -2083,18 +3783,41 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"]
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
               }
             }
           ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Falando em nome de outro\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "posts"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Falando em nome de outro\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "posts"
+              ]
+            },
             "description": "Publicar no mural de alguem e falar em nome dele."
           }
         },
@@ -2115,11 +3838,22 @@
           ],
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "realtors", "{{realtorId}}", "posts"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/realtors/{{realtorId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "realtors",
+                "{{realtorId}}",
+                "posts"
+              ]
+            },
             "description": "O mural e vitrine de presenca: exigir token para le-lo esvaziaria o proposito."
           }
-        }
-,
+        },
         {
           "name": "Cliente curte (200)",
           "event": [
@@ -2136,8 +3870,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api", "v1", "posts", "{{postId}}", "like"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}",
+                "like"
+              ]
+            }
           }
         },
         {
@@ -2157,8 +3908,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api", "v1", "posts", "{{postId}}", "like"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}",
+                "like"
+              ]
+            },
             "description": "E o que a interface promete: uma curtida por pessoa, nao um contador que sobe a cada clique. O UNIQUE garante o mesmo no banco."
           }
         },
@@ -2179,8 +3947,25 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Authorization", "value": "Bearer {{realtorToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api", "v1", "posts", "{{postId}}", "like"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}",
+                "like"
+              ]
+            },
             "description": "Curtir e comentar sao de qualquer usuario autenticado, inclusive de outro corretor -- diferente de favoritar e seguir."
           }
         },
@@ -2204,11 +3989,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Otima analise, obrigado!\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/comments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "posts", "{{postId}}", "comments"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Otima analise, obrigado!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}",
+                "comments"
+              ]
+            }
           }
         },
         {
@@ -2218,14 +4024,141 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"]
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
               }
             }
           ],
           "request": {
             "method": "PUT",
-            "url": { "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api", "v1", "posts", "{{postId}}", "like"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}",
+                "like"
+              ]
+            },
             "description": "Ler o mural e livre; interagir com ele exige token."
+          }
+        },
+        {
+          "name": "Corretor edita a publicação (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Publicação editada pela coleção.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cliente tentando excluir a publicação: negado (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corretor exclui a publicação (204, limpeza)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
+            }
           }
         }
       ]
@@ -2258,11 +4191,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"MISLEADING_INFO\",\n  \"detail\": \"As fotos nao correspondem ao imovel descrito.\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "reports"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"MISLEADING_INFO\",\n  \"detail\": \"As fotos nao correspondem ao imovel descrito.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "reports"
+              ]
+            },
             "description": "O motivo e de lista fechada: e ele que permite priorizar a fila. O texto livre vai em detail, como complemento."
           }
         },
@@ -2284,11 +4238,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"SUSPECTED_FRAUD\",\n  \"detail\": \"Enfileirando de novo\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "reports"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"SUSPECTED_FRAUD\",\n  \"detail\": \"Enfileirando de novo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "reports"
+              ]
+            },
             "description": "Depois de decidida, uma denuncia nova e legitima: o anuncio pode ter mudado e voltado a ter problema."
           }
         },
@@ -2310,11 +4285,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{realtorToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"OTHER\",\n  \"detail\": \"Denunciando o que e meu\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "listings", "{{listingId}}", "reports"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"OTHER\",\n  \"detail\": \"Denunciando o que e meu\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "reports"
+              ]
+            },
             "description": "Para o que e dele, o corretor ja tem PATCH /listings/{id}/status."
           }
         },
@@ -2335,8 +4331,23 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/reports", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ]
+            },
             "description": "Nem o denunciante acompanha a propria denuncia: a fila e ferramenta de trabalho do moderador."
           }
         },
@@ -2359,8 +4370,29 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/reports?size=50", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports"], "query": [{ "key": "size", "value": "50" }] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports?size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
             "description": "Sem status, a fila devolve as OPEN, das mais antigas para as mais novas: quem esperou mais e atendido primeiro."
           }
         },
@@ -2385,11 +4417,32 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"REVIEWED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports", "{{reportId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REVIEWED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}",
+                "status"
+              ]
+            },
             "description": "Quem decidiu vem da auditoria (last_updated_by), nao de uma coluna de revisor. Decidir nao mexe no anuncio: retira-lo do ar continua sendo acao explicita."
           }
         },
@@ -2411,12 +4464,651 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"DISMISSED\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "v1", "reports", "{{reportId}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DISMISSED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}",
+                "status"
+              ]
+            },
             "description": "A denuncia decidida nao volta para a fila: um problema que reaparece e uma denuncia nova, com data nova."
+          }
+        },
+        {
+          "name": "Quem denunciou acompanha o desfecho (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('não diz quem decidiu', () => pm.expect(pm.response.json().content[0]).to.not.have.property('decidedBy'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "mine"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Apoio e assinaturas",
+      "item": [
+        {
+          "name": "Doação sem token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/donations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cliente doa (201, salva donationId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('donationId', pm.response.json().id);",
+                  "pm.test('nasce pendente', () => pm.expect(pm.response.json().status).to.eql('PENDING'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 25,\n  \"publiclyVisible\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/donations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Doador tentando confirmar a própria doação (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/donations/{{donationId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donations",
+                "{{donationId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fila de doações pelo cliente: negado (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/donations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Administrador confirma o recebimento (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/donations/{{donationId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "donations",
+                "{{donationId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ranking do mês sem token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('colocação começa em 1', () => pm.expect(pm.response.json().content[0].position).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/supporters?period=MONTH",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "supporters"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "MONTH"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Total do ano sem token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/supporters/summary?period=YEAR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "supporters",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "YEAR"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Plano em vigor sem token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "plan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cliente tentando assinar (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corretor pede destaque (201, salva subscriptionId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('subscriptionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Segundo pedido pendente (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corretor tentando ativar o próprio destaque (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{realtorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "{{subscriptionId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Administrador confirma o pagamento (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('corretor em destaque', () => pm.expect(pm.response.json().realtor.highlighted).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "{{subscriptionId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Anúncios em destaque sem token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?highlighted=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "highlighted",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Administrador encerra a assinatura (200, limpeza)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subscriptions",
+                "{{subscriptionId}}",
+                "status"
+              ]
+            }
           }
         }
       ]

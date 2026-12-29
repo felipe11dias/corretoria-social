@@ -2,6 +2,7 @@ package com.corretoria.vo.v1.response;
 
 import com.corretoria.enums.ListingStatus;
 import com.corretoria.enums.ListingType;
+import com.corretoria.enums.OperationType;
 import java.math.BigDecimal;
 
 /**
@@ -19,5 +20,10 @@ public record ListingSummaryResponse(
         ListingType type,
         ListingStatus status,
         String title,
-        BigDecimal price) {
+        BigDecimal price,
+        OperationType operationType,
+        String neighborhood,
+        String city,
+        String state,
+        String coverPhotoUrl) {
 }

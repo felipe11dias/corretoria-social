@@ -6,6 +6,7 @@ import com.corretoria.vo.v1.request.ListingReportCreationRequest;
 import com.corretoria.vo.v1.request.ListingReportSearchRequest;
 import com.corretoria.vo.v1.request.ListingReportStatusUpdateRequest;
 import com.corretoria.vo.v1.response.ListingReportResponse;
+import com.corretoria.vo.v1.response.OwnListingReportResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -38,9 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
  * <strong>ver a fila e decidir</strong> é exclusivo de {@code ROLE_ADMIN}, porque decisão de
  * moderação não é opinião de usuário.
  *
- * <p>Nem o denunciante acompanha a própria denúncia por aqui: a fila é ferramenta de trabalho
- * do moderador, e expô-la convidaria a discutir a decisão alheia em vez de abrir uma denúncia
- * nova quando o problema persistir.
+ * <p>O denunciante acompanha as próprias denúncias e recebe o desfecho, em um contrato que não
+ * traz quem decidiu nem quantas denúncias o anúncio acumula. A fila continua sendo ferramenta
+ * de trabalho do moderador.
  */
 @RestController
 @RequestMapping("/api/v1")
@@ -94,6 +95,24 @@ public class ListingReportController {
         return listingReportService.report(id, request, authentication);
     }
 
+    @GetMapping("/reports/mine")
+    @PreAuthorize(AUTHENTICATED)
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(
+            summary = "Lista as próprias denúncias",
+            description = "Com a situação e a data da decisão. Não informa quem decidiu.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Página de denúncias"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content)
+    })
+    public Page<OwnListingReportResponse> findMine(
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            Authentication authentication) {
+
+        return listingReportService.findMine(authentication, pageable);
+    }
+
     @GetMapping("/reports")
     @PreAuthorize(ADMIN_ONLY)
     @SecurityRequirement(name = BEARER_AUTH)
@@ -126,7 +145,7 @@ public class ListingReportController {
             summary = "Decide a denúncia",
             description = """
                     `REVIEWED` acolhe, `DISMISSED` considera improcedente — e a decisão é \
-                    definitiva. Decidir **não** mexe no anúncio: retirá-lo do ar continua \
+                    definitiva. Quem denunciou é avisado do desfecho; o corretor, não. Decidir **não** mexe no anúncio: retirá-lo do ar continua \
                     sendo uma ação explícita sobre ele, para que um clique na fila não apague \
                     o anúncio de alguém por engano.""")
     @ApiResponses({

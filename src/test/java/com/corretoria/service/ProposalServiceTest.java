@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 
 import com.corretoria.entity.Listing;
 import com.corretoria.entity.Proposal;
+import com.corretoria.entity.ProposalMessage;
 import com.corretoria.entity.Role;
 import com.corretoria.entity.SavedSearch;
 import com.corretoria.entity.User;
@@ -26,7 +27,9 @@ import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.ProposalRepository;
 import com.corretoria.repository.SavedSearchRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ProposalCreationRequest;
+import com.corretoria.vo.v1.request.ProposalMessageCreationRequest;
 import com.corretoria.vo.v1.request.ProposalStatusUpdateRequest;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -34,6 +37,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -66,7 +75,13 @@ class ProposalServiceTest {
     private NotificationService notificationService;
 
     @Mock
+    private StorageService storageService;
+
+    @Mock
     private UserSecurity userSecurity;
+
+    @Captor
+    private ArgumentCaptor<NotificationContent> contentCaptor;
 
     @InjectMocks
     private ProposalService proposalService;
@@ -90,6 +105,7 @@ class ProposalServiceTest {
         Listing listing = new Listing();
         listing.setId(LISTING_ID);
         listing.setTitle("Apartamento na Aldeota");
+        listing.setPrice(new BigDecimal("450000.00"));
         listing.setStatus(status);
         listing.setRealtor(aUser(REALTOR_ID, RoleName.ROLE_REALTOR));
         return listing;
@@ -120,9 +136,22 @@ class ProposalServiceTest {
         return new ProposalCreationRequest(LISTING_ID, savedSearchId, new BigDecimal("430000.00"));
     }
 
-    /** O que o mapeador devolve na criação: só o valor proposto, sem papéis nem anúncio. */
+    /** O que todo aviso de negociação carrega, qualquer que seja o tipo. */
+    private static NotificationContent aProposalContent(
+            NotificationType type, String message, User actor) {
+        return NotificationContent.of(type, message)
+                .withProposalId(PROPOSAL_ID)
+                .withAmount(new BigDecimal("430000.00"))
+                .withListingId(LISTING_ID)
+                .withListingTitle("Apartamento na Aldeota")
+                .withActorId(actor.getId())
+                .withActorName(actor.getName());
+    }
+
+    /** O que o mapeador devolve na criação: o valor proposto, sem papéis nem anúncio. */
     private static Proposal aMappedProposal() {
         Proposal proposal = new Proposal();
+        proposal.setId(PROPOSAL_ID);
         proposal.setAmount(new BigDecimal("430000.00"));
         return proposal;
     }
@@ -153,7 +182,13 @@ class ProposalServiceTest {
             assertThat(proposal.getOriginSavedSearch()).isNull();
             // O avisado é o outro lado: quem propôs já sabe que propôs.
             then(notificationService).should()
-                    .notify(eq(listing.getRealtor()), eq(NotificationType.NEW_PROPOSAL), any());
+                    .notify(eq(listing.getRealtor()), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(aProposalContent(
+                    NotificationType.NEW_PROPOSAL,
+                    "Nova proposta de R$ 430.000,00 sobre o anúncio "
+                            + "\"Apartamento na Aldeota\".",
+                    customer)
+                    .withProposalStatus(ProposalStatus.PENDING));
         }
 
         @Test
@@ -178,8 +213,47 @@ class ProposalServiceTest {
             // A contraparte cliente é a dona da busca, não quem chamou.
             assertThat(proposal.getCustomer()).isSameAs(customer);
             assertThat(proposal.getOriginSavedSearch()).isSameAs(origin);
-            then(notificationService).should()
-                    .notify(eq(customer), eq(NotificationType.NEW_PROPOSAL), any());
+            then(notificationService).should().notify(eq(customer), contentCaptor.capture());
+            assertThat(contentCaptor.getValue().type()).isEqualTo(NotificationType.NEW_PROPOSAL);
+            assertThat(contentCaptor.getValue().actorId()).isEqualTo(REALTOR_ID);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"900000.00", "900000.01", "4300000.00"})
+        @DisplayName("create - valor a partir do dobro do preço pedido - lança InvalidProposalException")
+        void shouldRejectAmountFromTwiceThePrice(String amount) {
+            Authentication authentication = anAuthentication();
+            given(userSecurity.getAuthenticatedUser(authentication))
+                    .willReturn(aUser(CUSTOMER_ID, RoleName.ROLE_CUSTOMER));
+            given(listingRepository.findById(LISTING_ID))
+                    .willReturn(Optional.of(aListing(ListingStatus.ACTIVE)));
+
+            assertThatThrownBy(() -> proposalService.create(
+                    new ProposalCreationRequest(LISTING_ID, null, new BigDecimal(amount)),
+                    authentication))
+                    .isInstanceOf(InvalidProposalException.class)
+                    .hasMessageContaining("R$ 900.000,00");
+
+            then(proposalRepository).should(never()).save(any());
+        }
+
+        @Test
+        @DisplayName("create - valor logo abaixo do dobro do preço pedido - aceita")
+        void shouldAcceptAmountJustBelowTheLimit() {
+            Authentication authentication = anAuthentication();
+            Proposal proposal = aMappedProposal();
+            given(userSecurity.getAuthenticatedUser(authentication))
+                    .willReturn(aUser(CUSTOMER_ID, RoleName.ROLE_CUSTOMER));
+            given(listingRepository.findById(LISTING_ID))
+                    .willReturn(Optional.of(aListing(ListingStatus.ACTIVE)));
+            given(proposalMapper.toEntity(any(ProposalCreationRequest.class))).willReturn(proposal);
+            given(proposalRepository.save(proposal)).willReturn(proposal);
+
+            proposalService.create(
+                    new ProposalCreationRequest(LISTING_ID, null, new BigDecimal("899999.99")),
+                    authentication);
+
+            then(proposalRepository).should().save(proposal);
         }
 
         @Test
@@ -316,8 +390,32 @@ class ProposalServiceTest {
                     new ProposalStatusUpdateRequest(ProposalStatus.ACCEPTED), anAuthentication());
 
             assertThat(proposal.getStatus()).isEqualTo(ProposalStatus.ACCEPTED);
-            then(notificationService).should().notify(eq(proposal.getCustomer()),
-                    eq(NotificationType.PROPOSAL_STATUS_CHANGED), any());
+            then(notificationService).should()
+                    .notify(eq(proposal.getCustomer()), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(aProposalContent(
+                    NotificationType.PROPOSAL_STATUS_CHANGED,
+                    "A proposta de R$ 430.000,00 sobre o anúncio "
+                            + "\"Apartamento na Aldeota\" agora está aceita.",
+                    realtor)
+                    .withProposalStatus(ProposalStatus.ACCEPTED));
+        }
+
+        @ParameterizedTest
+        @CsvSource({"REALTOR, REJECTED, recusada", "CUSTOMER, WITHDRAWN, retirada"})
+        @DisplayName("changeStatus - outros desfechos - mensagem traz a situação em português")
+        void shouldTranslateOutcomeInMessage(
+                ProposalInitiator actorSide, ProposalStatus status, String expected) {
+            Proposal proposal = aProposal(ProposalInitiator.CUSTOMER, ProposalStatus.PENDING);
+            givenProposal(proposal, aUser(
+                    actorSide == ProposalInitiator.REALTOR ? REALTOR_ID : CUSTOMER_ID));
+            given(proposalRepository.save(proposal)).willReturn(proposal);
+
+            proposalService.changeStatus(
+                    PROPOSAL_ID, new ProposalStatusUpdateRequest(status), anAuthentication());
+
+            then(notificationService).should().notify(any(), contentCaptor.capture());
+            assertThat(contentCaptor.getValue().message()).endsWith("agora está " + expected + ".");
+            assertThat(contentCaptor.getValue().proposalStatus()).isEqualTo(status);
         }
 
         @Test
@@ -380,6 +478,34 @@ class ProposalServiceTest {
             assertThatThrownBy(() -> proposalService.changeStatus(PROPOSAL_ID,
                     new ProposalStatusUpdateRequest(ProposalStatus.PENDING), anAuthentication()))
                     .isInstanceOf(InvalidProposalException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("addMessage")
+    class AddMessage {
+
+        @Test
+        @DisplayName("addMessage - participante escreve - avisa o outro lado com os dados da proposta")
+        void shouldNotifyOtherSide() {
+            Proposal proposal = aProposal(ProposalInitiator.CUSTOMER, ProposalStatus.PENDING);
+            User customer = proposal.getCustomer();
+            given(proposalRepository.findById(PROPOSAL_ID)).willReturn(Optional.of(proposal));
+            given(userSecurity.getAuthenticatedUser(any())).willReturn(customer);
+            given(proposalMapper.toEntity(any(ProposalMessageCreationRequest.class)))
+                    .willReturn(new ProposalMessage());
+
+            proposalService.addMessage(PROPOSAL_ID,
+                    new ProposalMessageCreationRequest("Aceita 420 mil?"), anAuthentication());
+
+            then(notificationService).should()
+                    .notify(eq(proposal.getListing().getRealtor()), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(aProposalContent(
+                    NotificationType.NEW_PROPOSAL_MESSAGE,
+                    "Usuário 2 enviou uma mensagem na proposta sobre o anúncio "
+                            + "\"Apartamento na Aldeota\".",
+                    customer)
+                    .withProposalStatus(ProposalStatus.PENDING));
         }
     }
 }

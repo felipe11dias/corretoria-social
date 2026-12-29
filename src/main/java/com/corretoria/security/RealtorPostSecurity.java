@@ -48,4 +48,15 @@ public class RealtorPostSecurity {
                         .filter(realtorId::equals))
                 .isPresent();
     }
+
+    /** O comentário é de quem está autenticado, ou está no mural dele? */
+    public boolean canDeleteComment(Long postId, Long commentId, Authentication authentication) {
+        return isPostOwner(postId, authentication) || isCommentAuthor(commentId, authentication);
+    }
+
+    private boolean isCommentAuthor(Long commentId, Authentication authentication) {
+        return realtorPostRepository.findCommentAuthorIdById(commentId)
+                .filter(authorId -> isOwnWall(authorId, authentication))
+                .isPresent();
+    }
 }

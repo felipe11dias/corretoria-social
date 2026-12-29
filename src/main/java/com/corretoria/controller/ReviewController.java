@@ -2,6 +2,7 @@ package com.corretoria.controller;
 
 import com.corretoria.service.ReviewService;
 import com.corretoria.vo.v1.request.ReviewRequest;
+import com.corretoria.vo.v1.response.OwnReviewResponse;
 import com.corretoria.vo.v1.response.ReviewResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -92,6 +93,25 @@ public class ReviewController {
 
         return reviewModelAssembler.toModel(
                 reviewService.review(realtorId, request, authentication));
+    }
+
+    @GetMapping("/mine")
+    @PreAuthorize("isAuthenticated()")
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(
+            summary = "Diz se posso avaliar e devolve a minha avaliação",
+            description = """
+                    `eligible` é verdadeiro para cliente que já negociou com este corretor. \
+                    `review` traz a avaliação já feita, ou nulo.""")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Situação de quem consulta"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Corretor inexistente",
+                    content = @Content)
+    })
+    public OwnReviewResponse findOwn(@PathVariable Long realtorId, Authentication authentication) {
+        return reviewService.findOwn(realtorId, authentication);
     }
 
     @GetMapping

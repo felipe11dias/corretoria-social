@@ -3,7 +3,6 @@ package com.corretoria.mapper;
 import com.corretoria.entity.Listing;
 import com.corretoria.entity.ListingPhoto;
 import com.corretoria.entity.Property;
-import com.corretoria.entity.User;
 import com.corretoria.entity.Vehicle;
 import com.corretoria.vo.v1.request.ListingCreationRequest;
 import com.corretoria.vo.v1.request.ListingUpdateRequest;
@@ -11,7 +10,6 @@ import com.corretoria.vo.v1.request.PropertyRequest;
 import com.corretoria.vo.v1.request.VehicleRequest;
 import com.corretoria.vo.v1.response.ListingPhotoResponse;
 import com.corretoria.vo.v1.response.ListingResponse;
-import com.corretoria.vo.v1.response.RealtorSummaryResponse;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
@@ -32,7 +30,7 @@ import org.mapstruct.MappingTarget;
  * {@code StorageService}: mapeador conhece entidade, VO e enum — depender de um serviço
  * inverteria a direção da dependência.
  */
-@Mapper
+@Mapper(uses = RealtorSummaryMapper.class)
 public interface ListingMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -78,7 +76,6 @@ public interface ListingMapper {
     @Mapping(target = "publishedAt", source = "createdAt")
     ListingResponse toResponse(Listing listing, @Context String photoBaseUrl);
 
-    RealtorSummaryResponse toRealtorSummary(User realtor);
 
     /**
      * Monta a URL da foto a partir do prefixo público e da chave do objeto.

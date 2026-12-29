@@ -3,7 +3,6 @@ package com.corretoria.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -20,7 +19,10 @@ import com.corretoria.repository.ProposalRepository;
 import com.corretoria.repository.ReviewRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ReviewRequest;
+import com.corretoria.vo.v1.response.OwnReviewResponse;
+import com.corretoria.vo.v1.response.ReviewResponse;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -40,6 +42,7 @@ class ReviewServiceTest {
 
     private static final Long REALTOR_ID = 1L;
     private static final Long CUSTOMER_ID = 2L;
+    private static final Long REVIEW_ID = 60L;
 
     @Mock
     private ReviewRepository reviewRepository;
@@ -64,6 +67,9 @@ class ReviewServiceTest {
 
     @Captor
     private ArgumentCaptor<Review> reviewCaptor;
+
+    @Captor
+    private ArgumentCaptor<NotificationContent> contentCaptor;
 
     private static Authentication anAuthentication() {
         return new UsernamePasswordAuthenticationToken(
@@ -93,6 +99,52 @@ class ReviewServiceTest {
     }
 
     @Nested
+    @DisplayName("findOwn")
+    class FindOwn {
+
+        @Test
+        @DisplayName("findOwn - cliente que negociou e já avaliou - elegível, com a avaliação")
+        void shouldReturnOwnReviewWhenEligible() {
+            Authentication authentication = anAuthentication();
+            Review existing = new Review();
+            ReviewResponse response = new ReviewResponse(REVIEW_ID, null, 5, null, null, null);
+            givenEligibleCustomer(authentication);
+            given(reviewRepository.findByRealtorIdAndCustomerId(REALTOR_ID, CUSTOMER_ID))
+                    .willReturn(Optional.of(existing));
+            given(reviewMapper.toResponse(existing)).willReturn(response);
+
+            assertThat(reviewService.findOwn(REALTOR_ID, authentication))
+                    .isEqualTo(new OwnReviewResponse(true, response));
+        }
+
+        @Test
+        @DisplayName("findOwn - cliente que nunca negociou - não elegível, sem avaliação")
+        void shouldNotBeEligibleWithoutNegotiation() {
+            Authentication authentication = anAuthentication();
+            given(userSecurity.getAuthenticatedUser(authentication))
+                    .willReturn(aUser(CUSTOMER_ID, RoleName.ROLE_CUSTOMER));
+            given(userRepository.findById(REALTOR_ID))
+                    .willReturn(Optional.of(aUser(REALTOR_ID, RoleName.ROLE_REALTOR)));
+            given(proposalRepository.hasNegotiationBetween(CUSTOMER_ID, REALTOR_ID))
+                    .willReturn(false);
+
+            assertThat(reviewService.findOwn(REALTOR_ID, authentication))
+                    .isEqualTo(new OwnReviewResponse(false, null));
+        }
+
+        @Test
+        @DisplayName("findOwn - o próprio corretor, também cliente - não elegível")
+        void shouldNotBeEligibleToReviewYourself() {
+            Authentication authentication = anAuthentication();
+            User realtor = aUser(REALTOR_ID, RoleName.ROLE_REALTOR, RoleName.ROLE_CUSTOMER);
+            given(userSecurity.getAuthenticatedUser(authentication)).willReturn(realtor);
+            given(userRepository.findById(REALTOR_ID)).willReturn(Optional.of(realtor));
+
+            assertThat(reviewService.findOwn(REALTOR_ID, authentication).eligible()).isFalse();
+        }
+    }
+
+    @Nested
     @DisplayName("review")
     class ReviewOperacao {
 
@@ -111,8 +163,30 @@ class ReviewServiceTest {
             Review saved = reviewCaptor.getValue();
             assertThat(saved.getRealtor().getId()).isEqualTo(REALTOR_ID);
             assertThat(saved.getCustomer().getId()).isEqualTo(CUSTOMER_ID);
-            then(notificationService).should()
-                    .notify(any(), eq(NotificationType.NEW_REVIEW), any());
+            then(notificationService).should().notify(any(), any(NotificationContent.class));
+        }
+
+        @Test
+        @DisplayName("review - avaliação registrada - aviso leva a avaliação e quem avaliou")
+        void shouldDescribeReviewInNotification() {
+            Authentication authentication = anAuthentication();
+            givenEligibleCustomer(authentication);
+            Review existing = new Review();
+            existing.setId(REVIEW_ID);
+            existing.setScore(4);
+            given(reviewRepository.findByRealtorIdAndCustomerId(REALTOR_ID, CUSTOMER_ID))
+                    .willReturn(Optional.of(existing));
+            given(reviewRepository.save(existing)).willReturn(existing);
+
+            reviewService.review(REALTOR_ID, aRequest(), authentication);
+
+            then(notificationService).should().notify(any(), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(NotificationContent.of(
+                    NotificationType.NEW_REVIEW,
+                    "Usuario 2 avaliou você com nota 4.")
+                    .withReviewId(REVIEW_ID)
+                    .withActorId(CUSTOMER_ID)
+                    .withActorName("Usuario 2"));
         }
 
         @Test

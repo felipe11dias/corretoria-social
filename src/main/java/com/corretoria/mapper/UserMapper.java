@@ -25,6 +25,7 @@ public interface UserMapper {
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "passwordResetTokens", ignore = true)
+    @Mapping(target = "highlightedUntil", ignore = true)
     User toEntity(UserRegistrationRequest request);
 
     UserResponse toResponse(User user);

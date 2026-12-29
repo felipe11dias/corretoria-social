@@ -47,8 +47,12 @@ public class SecurityConfig {
     private static final String[] PUBLIC_GET_ENDPOINTS = {
             "/api/v1/listings",
             "/api/v1/listings/*",
+            "/api/v1/realtors/*",
             "/api/v1/realtors/*/posts",
-            "/api/v1/realtors/*/reviews"
+            "/api/v1/realtors/*/reviews",
+            "/api/v1/supporters",
+            "/api/v1/supporters/summary",
+            "/api/v1/subscriptions/plan"
     };
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;

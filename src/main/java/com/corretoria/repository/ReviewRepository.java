@@ -13,6 +13,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     Page<Review> findByRealtorId(Long realtorId, Pageable pageable);
 
+    long countByRealtorId(Long realtorId);
+
     /**
      * Avaliação existente do par, que é o que torna a operação um <em>upsert</em>.
      *

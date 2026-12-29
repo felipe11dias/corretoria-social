@@ -13,7 +13,9 @@ import com.corretoria.repository.ProposalRepository;
 import com.corretoria.repository.ReviewRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ReviewRequest;
+import com.corretoria.vo.v1.response.OwnReviewResponse;
 import com.corretoria.vo.v1.response.ReviewResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -77,7 +79,12 @@ public class ReviewService {
         reviewMapper.updateEntity(review, request);
 
         Review saved = reviewRepository.save(review);
-        notificationService.notify(realtor, NotificationType.NEW_REVIEW, buildMessage(customer, saved));
+        notificationService.notify(realtor, NotificationContent.of(
+                NotificationType.NEW_REVIEW,
+                buildMessage(customer, saved))
+                .withReviewId(saved.getId())
+                .withActorId(customer.getId())
+                .withActorName(customer.getName()));
 
         return reviewMapper.toResponse(saved);
     }
@@ -86,6 +93,24 @@ public class ReviewService {
     public Page<ReviewResponse> findByRealtor(Long realtorId, Pageable pageable) {
         return reviewRepository.findByRealtorId(realtorId, pageable)
                 .map(reviewMapper::toResponse);
+    }
+
+    /**
+     * O que o usuário autenticado pode fazer, e já fez, em relação a este corretor.
+     *
+     * <p>Sem isto a tela só descobriria que a avaliação não é permitida depois de a pessoa
+     * escrevê-la inteira.
+     */
+    @Transactional(readOnly = true)
+    public OwnReviewResponse findOwn(Long realtorId, Authentication authentication) {
+        User viewer = userSecurity.getAuthenticatedUser(authentication);
+        User realtor = getUserOrThrow(realtorId);
+
+        ReviewResponse review = reviewRepository
+                .findByRealtorIdAndCustomerId(realtorId, viewer.getId())
+                .map(reviewMapper::toResponse)
+                .orElse(null);
+        return new OwnReviewResponse(isEligible(viewer, realtor), review);
     }
 
     /** Média de todas as avaliações do corretor; zero quando ainda não há nenhuma. */
@@ -101,6 +126,12 @@ public class ReviewService {
         return review;
     }
 
+    private boolean isEligible(User viewer, User realtor) {
+        return hasCustomerRole(viewer)
+                && !viewer.getId().equals(realtor.getId())
+                && proposalRepository.hasNegotiationBetween(viewer.getId(), realtor.getId());
+    }
+
     private void ensurePreviousNegotiation(User customer, User realtor) {
         if (!proposalRepository.hasNegotiationBetween(customer.getId(), realtor.getId())) {
             throw ReviewNotAllowedException.requiresPreviousNegotiation();
@@ -114,13 +145,15 @@ public class ReviewService {
     }
 
     private void ensureCustomerRole(User customer) {
-        boolean hasCustomerRole = customer.getRoles().stream()
-                .map(Role::getName)
-                .anyMatch(RoleName.ROLE_CUSTOMER::equals);
-
-        if (!hasCustomerRole) {
+        if (!hasCustomerRole(customer)) {
             throw ForbiddenOperationException.customerRoleRequired();
         }
+    }
+
+    private boolean hasCustomerRole(User user) {
+        return user.getRoles().stream()
+                .map(Role::getName)
+                .anyMatch(RoleName.ROLE_CUSTOMER::equals);
     }
 
     private String buildMessage(User customer, Review review) {

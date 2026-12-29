@@ -12,18 +12,24 @@ import static org.mockito.BDDMockito.willThrow;
 import com.corretoria.entity.Notification;
 import com.corretoria.entity.User;
 import com.corretoria.enums.NotificationType;
+import com.corretoria.enums.ProposalStatus;
 import com.corretoria.mapper.NotificationMapper;
 import com.corretoria.repository.NotificationRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
+import com.corretoria.vo.v1.response.NotificationResponse;
+import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.MailSendException;
 
@@ -38,8 +44,9 @@ class NotificationServiceTest {
     @Mock
     private NotificationRepository notificationRepository;
 
-    @Mock
-    private NotificationMapper notificationMapper;
+    // O mapeador real, e não um duplo: é ele que leva os dados do aviso até a entidade.
+    @Spy
+    private NotificationMapper notificationMapper = Mappers.getMapper(NotificationMapper.class);
 
     @Mock
     private MailService mailService;
@@ -60,6 +67,12 @@ class NotificationServiceTest {
         return user;
     }
 
+    private static NotificationContent aContent() {
+        return NotificationContent.of(
+                NotificationType.SEARCH_MATCH,
+                MESSAGE);
+    }
+
     @Nested
     @DisplayName("notify")
     class Notify {
@@ -69,7 +82,7 @@ class NotificationServiceTest {
         void shouldPersistAndSendEmail() {
             User recipient = aRecipient();
 
-            notificationService.notify(recipient, NotificationType.SEARCH_MATCH, MESSAGE);
+            notificationService.notify(recipient, aContent());
 
             then(notificationRepository).should().save(notificationCaptor.capture());
             Notification saved = notificationCaptor.getValue();
@@ -83,6 +96,34 @@ class NotificationServiceTest {
         }
 
         @Test
+        @DisplayName("notify - conteúdo com recurso relacionado - grava cada dado no próprio campo")
+        void shouldPersistRelatedResource() {
+            NotificationContent content = NotificationContent.of(
+                    NotificationType.NEW_PROPOSAL,
+                    MESSAGE)
+                    .withListingId(10L)
+                    .withProposalId(20L)
+                    .withReviewId(30L)
+                    .withListingReportId(40L)
+                    .withActorId(50L)
+                    .withActorName("Maria")
+                    .withListingTitle("Apartamento na Aldeota")
+                    .withSavedSearchTitle("Procuro apartamento")
+                    .withAmount(new BigDecimal("134000.00"))
+                    .withProposalStatus(ProposalStatus.PENDING);
+
+            notificationService.notify(aRecipient(), content);
+
+            then(notificationRepository).should().save(notificationCaptor.capture());
+            assertThat(notificationCaptor.getValue())
+                    .usingRecursiveComparison()
+                    .comparingOnlyFields("type", "message", "listingId", "proposalId", "reviewId",
+                            "listingReportId", "actorId", "actorName", "listingTitle",
+                            "savedSearchTitle", "amount", "proposalStatus")
+                    .isEqualTo(content);
+        }
+
+        @Test
         @DisplayName("notify - SMTP fora do ar - mantém a notificação in-app e não propaga")
         void shouldKeepNotificationWhenMailFails() {
             // A notificação in-app é a fonte de verdade: perder o e-mail não pode fazer o
@@ -90,8 +131,7 @@ class NotificationServiceTest {
             willThrow(new MailSendException("SMTP indisponível"))
                     .given(mailService).send(any(), any(), any());
 
-            assertThatCode(() -> notificationService.notify(
-                    aRecipient(), NotificationType.SEARCH_MATCH, MESSAGE))
+            assertThatCode(() -> notificationService.notify(aRecipient(), aContent()))
                     .doesNotThrowAnyException();
 
             then(notificationRepository).should().save(any());
@@ -115,9 +155,39 @@ class NotificationServiceTest {
                     .willReturn(Optional.of(notification));
             given(notificationRepository.save(notification)).willReturn(notification);
 
-            notificationService.markAsRead(NOTIFICATION_ID);
+            NotificationResponse response = notificationService.markAsRead(NOTIFICATION_ID);
 
             assertThat(notification.isRead()).isTrue();
+            assertThat(response.read()).isTrue();
         }
+
+        @Test
+        @DisplayName("markAsRead - notificação anterior aos campos novos - continua válida, com eles nulos")
+        void shouldReadLegacyNotification() {
+            Notification legacy = new Notification();
+            legacy.setId(NOTIFICATION_ID);
+            legacy.setType(NotificationType.NEW_PROPOSAL);
+            legacy.setMessage(MESSAGE);
+            given(notificationRepository.findById(NOTIFICATION_ID)).willReturn(Optional.of(legacy));
+            given(notificationRepository.save(legacy)).willReturn(legacy);
+
+            NotificationResponse response = notificationService.markAsRead(NOTIFICATION_ID);
+
+            assertThat(response).isEqualTo(new NotificationResponse(
+                    NOTIFICATION_ID, NotificationType.NEW_PROPOSAL, MESSAGE, true, null,
+                    null, null, null, null, null, null, null, null, null, null));
+        }
+    }
+
+    @Test
+    @DisplayName("markAllAsRead - usuário autenticado - alcança só as próprias")
+    void shouldMarkOnlyOwnNotificationsAsRead() {
+        User recipient = new User();
+        recipient.setId(9L);
+        given(userSecurity.getAuthenticatedUser(null)).willReturn(recipient);
+
+        notificationService.markAllAsRead(null);
+
+        then(notificationRepository).should().markAllAsRead(9L);
     }
 }
