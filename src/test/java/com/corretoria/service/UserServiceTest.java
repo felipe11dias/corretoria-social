@@ -371,6 +371,8 @@ class UserServiceTest {
 
             then(userRepository).should().save(userCaptor.capture());
             assertThat(userCaptor.getValue().getPassword()).isEqualTo("$2a$10$novo-hash");
+            // Avançar a versão é o que derruba os tokens já emitidos.
+            assertThat(userCaptor.getValue().getTokenVersion()).isEqualTo(1);
         }
 
         @Test

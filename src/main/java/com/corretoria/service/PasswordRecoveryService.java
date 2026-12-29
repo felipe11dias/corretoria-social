@@ -41,6 +41,8 @@ public class PasswordRecoveryService {
     /** Depois do "#" o navegador não envia ao servidor: o token não vai parar em log de acesso. */
     private static final String TOKEN_FRAGMENT = "#token=";
 
+    private static final long LIMIT_WINDOW_IN_HOURS = 1;
+
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -80,15 +82,23 @@ public class PasswordRecoveryService {
                 .ifPresent(eventPublisher::publishEvent);
     }
 
-    /** Gera o token, invalida os anteriores e envia o link. */
+    /**
+     * Gera o token, invalida os anteriores e envia o link.
+     *
+     * <p>Acima do limite por conta, não faz nada e o último link continua valendo. O excesso não
+     * aparece na resposta da API: um {@code 429} só para e-mail cadastrado revelaria quem tem
+     * conta.
+     */
     @Async
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPasswordRecoveryRequested(PasswordRecoveryRequestedEvent event) {
-        userRepository.findById(event.userId()).ifPresent(this::sendResetLink);
+        userRepository.findByIdForUpdate(event.userId())
+                .filter(this::isWithinRequestLimit)
+                .ifPresent(this::sendResetLink);
     }
 
-    /** Define a senha nova e queima o token. */
+    /** Define a senha nova, queima o token do link e derruba os JWT já emitidos. */
     @Transactional
     public void reset(PasswordResetRequest request) {
         PasswordResetToken resetToken = passwordResetTokenRepository
@@ -101,7 +111,26 @@ public class PasswordRecoveryService {
         }
 
         resetToken.setUsed(true);
-        resetToken.getUser().setPassword(passwordEncoder.encode(request.newPassword()));
+        resetToken.getUser().changePassword(passwordEncoder.encode(request.newPassword()));
+    }
+
+    /**
+     * A emissão é deduzida da validade, e não lida de {@code createdAt}: a auditoria grava no fuso
+     * do servidor, e a comparação com o {@link Clock} em UTC erraria por horas.
+     */
+    private boolean isWithinRequestLimit(User user) {
+        LocalDateTime issuedInWindowExpireAfter = LocalDateTime.now(clock)
+                .minusHours(LIMIT_WINDOW_IN_HOURS)
+                .plusMinutes(passwordResetProperties.expirationInMinutes());
+        long recentRequests = passwordResetTokenRepository
+                .countByUserIdAndExpiresAtAfter(user.getId(), issuedInWindowExpireAfter);
+
+        if (recentRequests < passwordResetProperties.maxRequestsPerHour()) {
+            return true;
+        }
+        log.warn("Limite de pedidos de redefinição de senha atingido para o usuário {}",
+                user.getId());
+        return false;
     }
 
     private void sendResetLink(User user) {

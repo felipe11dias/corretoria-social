@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
  * um segredo de 32 caracteres produz HS256, um de 48 produz HS384 — e a assinatura efetiva
  * deixaria de ser uma decisão de projeto para virar consequência acidental da configuração.
  *
- * <p>O token carrega apenas o login no {@code subject} e as datas de emissão e expiração.
+ * <p>O token carrega apenas o login no {@code subject}, a versão dos tokens do usuário e as datas
+ * de emissão e expiração.
  * Nada de papéis nem de dados pessoais: o conteúdo de um JWT é apenas assinado, não
  * cifrado — qualquer um que o intercepte lê o que estiver dentro. Os papéis são recarregados
  * do banco a cada requisição, o que também faz uma revogação de papel valer imediatamente,
@@ -30,6 +31,10 @@ import org.springframework.stereotype.Component;
 public class JwtService {
 
     private static final String HMAC_SHA256 = "HmacSHA256";
+    private static final String VERSION_CLAIM = "ver";
+
+    /** Tokens emitidos antes de a versão existir: valem até a primeira troca de senha. */
+    private static final int INITIAL_VERSION = 0;
 
     private final SecretKey signingKey;
     private final long expiration;
@@ -42,11 +47,12 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public String generateToken(String login) {
+    public String generateToken(String login, int version) {
         Instant issuedAt = Instant.now(clock);
 
         return Jwts.builder()
                 .subject(login)
+                .claim(VERSION_CLAIM, version)
                 .issuedAt(Date.from(issuedAt))
                 .expiration(Date.from(issuedAt.plusMillis(expiration)))
                 .signWith(signingKey, Jwts.SIG.HS256)
@@ -54,13 +60,16 @@ public class JwtService {
     }
 
     /**
-     * Devolve o login do token, ou vazio se ele for inválido.
+     * Devolve o login e a versão do token, ou vazio se ele for inválido.
      *
      * <p>Assinatura adulterada, token expirado e texto malformado são todos tratados como
      * "não autenticado": distinguir os casos na resposta entregaria a um atacante o retorno
      * de cada tentativa de forjar token.
+     *
+     * <p>Não diz se a versão ainda vale: isso depende do banco, e quem confere é o
+     * {@link JwtAuthenticationFilter}.
      */
-    public Optional<String> extractLogin(String token) {
+    public Optional<TokenIdentity> extractIdentity(String token) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(signingKey)
@@ -69,7 +78,11 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
 
-            return Optional.ofNullable(claims.getSubject());
+            Integer version = claims.get(VERSION_CLAIM, Integer.class);
+
+            return Optional.ofNullable(claims.getSubject())
+                    .map(login -> new TokenIdentity(
+                            login, version == null ? INITIAL_VERSION : version));
         } catch (JwtException | IllegalArgumentException exception) {
             return Optional.empty();
         }

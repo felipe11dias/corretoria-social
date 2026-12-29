@@ -103,7 +103,7 @@ public class UserService {
      * Troca a própria senha.
      *
      * <p>Exige a senha atual mesmo com o usuário autenticado: um token vazado não deve bastar
-     * para tomar a conta.
+     * para tomar a conta. Os tokens já emitidos deixam de valer, inclusive o desta requisição.
      */
     @Transactional
     public void changePassword(Long id, PasswordChangeRequest request) {
@@ -116,7 +116,7 @@ public class UserService {
             throw InvalidPasswordException.confirmationDoesNotMatch();
         }
 
-        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.changePassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
     }
 

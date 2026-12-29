@@ -36,6 +36,11 @@ spring:
           auth: ${MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${MAIL_SMTP_STARTTLS:false}
+          # O padrão do JavaMail é esperar para sempre. O envio da recuperação de senha segura a
+          # linha do usuário, então um SMTP parado precisa desistir (valores em ms).
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
   servlet:
     multipart:
@@ -62,6 +67,8 @@ corretoria:
     # Página do frontend que recebe o token e pede a senha nova.
     url: ${PASSWORD_RESET_URL:http://localhost:5173/redefinir-senha}
     expiration-in-minutes: ${PASSWORD_RESET_EXPIRATION:30}
+    # Links enviados por conta a cada hora. O excesso é ignorado, sem mudar a resposta.
+    max-requests-per-hour: ${PASSWORD_RESET_MAX_REQUESTS:3}
   payment:
     # Quem recebe doações e assinaturas. Vazio: o pedido é registrado sem instrução de Pix.
     pix-key: ${PAYMENT_PIX_KEY:}

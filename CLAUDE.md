@@ -16,7 +16,7 @@ Pacote raiz `com.corretoria`, versão 1.1.0.
   senha estão implementados, fora dos cinco clusters.
 - **Falta o gate 2.F:** matriz de evidências por par (endpoint, retorno) dos cinco clusters e, em
   seguida, `relatorio-corretoria-v2_0.md`. As evidências existentes cobrem só a Fase 1.
-- **Suíte:** 376 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
+- **Suíte:** 382 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
 
 O domínio está funcional, mas o projeto ainda não está pronto para produção:
 
@@ -24,7 +24,8 @@ O domínio está funcional, mas o projeto ainda não está pronto para produçã
 - Não há teste automatizado contra banco, storage ou SMTP reais.
 - Não há gateway de pagamento: o administrador confere o Pix e confirma à mão. Preço e duração do
   plano no `application.yml` são valores de exemplo.
-- A recuperação de senha não tem limite de pedidos, e redefinir a senha não invalida JWT já emitido.
+- O limite da recuperação de senha é por conta. Não há limite por IP em nenhum endpoint: isso fica
+  para o proxy ou gateway.
 - As migrations `V2` e `V3` criam usuários de demonstração com senha conhecida, e
   `JWT_SECRET` tem valor padrão de exemplo.
 
@@ -98,6 +99,10 @@ Padrões a seguir ao criar código:
 - Autocadastro nunca concede `ROLE_ADMIN`. O papel do corretor é `ROLE_REALTOR`.
 - Um usuário pode acumular papéis: não presuma que corretor e cliente são pessoas diferentes.
 - `Response` nunca expõe senha, hash ou token, exceto `AuthResponse`.
+- Senha de usuário existente só muda por `User.changePassword`, que avança `tokenVersion` e derruba
+  os JWT já emitidos. `setPassword` é só do cadastro.
+- Pedir recuperação de senha responde sempre `202`, inclusive acima do limite por conta: outra
+  resposta revelaria quem tem cadastro.
 - Leitura pública só em `PUBLIC_GET_ENDPOINTS` do `SecurityConfig`: catálogo, mural,
   avaliações, perfil do corretor, apoiadores e plano.
   A vitrine de procura exige token, porque revela o que a pessoa quer, onde e por quanto.
@@ -148,11 +153,14 @@ automática, aluguel de veículo e fila de aprovação de anúncios.
 
 ## Banco de dados
 
-- O schema muda só por migration, com `ddl-auto: validate`. A última é a `V15`; a próxima é a `V16`.
+- O schema muda só por migration, com `ddl-auto: validate`. A última é a `V16`; a próxima é a `V17`.
 - Nunca edite uma migration já aplicada.
 - Invariantes importantes também viram `CHECK` ou `UNIQUE`, com nome explícito
   (`pk_`, `fk_`, `uk_`, `ck_`, `idx_`).
 - Prefira JPQL; hoje não há consulta nativa no projeto.
+
+**`created_at` está no fuso do servidor e o `Clock` está em UTC.** Não compare os dois em uma regra:
+parta de um instante gravado com o `Clock`, como `expires_at` (ver `PasswordRecoveryService`).
 
 Três defeitos que os testes com mock não pegaram:
 

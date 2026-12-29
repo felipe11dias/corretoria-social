@@ -63,7 +63,8 @@ public class AuthController {
             description = """
                     Endpoint público. Responde 202 exista ou não uma conta com este e-mail, para \
                     não revelar quem está cadastrado. O link enviado vale por tempo limitado e \
-                    invalida os anteriores.""")
+                    invalida os anteriores. Há um limite de envios por conta a cada hora; o \
+                    excesso é ignorado e responde o mesmo 202.""")
     @ApiResponses({
             @ApiResponse(responseCode = "202", description = "Pedido recebido"),
             @ApiResponse(responseCode = "400", description = "E-mail ausente ou inválido",
@@ -77,7 +78,8 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Define uma senha nova com o token recebido",
-            description = "Endpoint público. O token funciona uma vez só.")
+            description = "Endpoint público. O token funciona uma vez só. Os JWT emitidos antes "
+                    + "da redefinição deixam de valer.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Senha redefinida"),
             @ApiResponse(responseCode = "400",

@@ -39,6 +39,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 class PasswordRecoveryServiceTest {
 
     private static final Long USER_ID = 5L;
+    private static final int MAX_REQUESTS = 3;
     private static final String EMAIL = "marina@exemplo.com";
     private static final String TOKEN = "token-recebido-por-email";
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 29, 10, 0);
@@ -64,7 +65,7 @@ class PasswordRecoveryServiceTest {
     void createService() {
         passwordRecoveryService = new PasswordRecoveryService(
                 userRepository, passwordResetTokenRepository, passwordEncoder, mailService,
-                new PasswordResetProperties("http://localhost:5173/redefinir-senha", 30),
+                new PasswordResetProperties("http://localhost:5173/redefinir-senha", 30, MAX_REQUESTS),
                 eventPublisher,
                 Clock.fixed(Instant.parse("2026-12-29T10:00:00Z"), ZoneOffset.UTC));
     }
@@ -118,7 +119,7 @@ class PasswordRecoveryServiceTest {
     void shouldStoreHashAndInvalidatePrevious() {
         User user = aUser();
         PasswordResetToken previous = aToken(user, NOW.plusMinutes(10), false);
-        given(userRepository.findById(USER_ID)).willReturn(Optional.of(user));
+        given(userRepository.findByIdForUpdate(USER_ID)).willReturn(Optional.of(user));
         given(passwordResetTokenRepository.findByUserIdAndUsedFalse(USER_ID))
                 .willReturn(List.of(previous));
 
@@ -136,6 +137,43 @@ class PasswordRecoveryServiceTest {
         assertThat(saved.getValue().getTokenHash())
                 .isEqualTo(TokenUtils.hash(token))
                 .isNotEqualTo(token);
+    }
+
+    @Nested
+    @DisplayName("limite de pedidos")
+    class RequestLimit {
+
+        private void givenRecentRequests(long recentRequests) {
+            given(userRepository.findByIdForUpdate(USER_ID)).willReturn(Optional.of(aUser()));
+            // Link de 30 min emitido há menos de 1 h vence depois de 30 min atrás.
+            given(passwordResetTokenRepository
+                    .countByUserIdAndExpiresAtAfter(USER_ID, NOW.minusMinutes(30)))
+                    .willReturn(recentRequests);
+        }
+
+        @Test
+        @DisplayName("onPasswordRecoveryRequested - último pedido dentro do limite - envia o link")
+        void shouldSendLastAllowedLink() {
+            givenRecentRequests(MAX_REQUESTS - 1);
+
+            passwordRecoveryService.onPasswordRecoveryRequested(
+                    new PasswordRecoveryRequestedEvent(USER_ID));
+
+            then(mailService).should().send(eq(EMAIL), any(), any());
+        }
+
+        @Test
+        @DisplayName("onPasswordRecoveryRequested - limite atingido - não envia e preserva o último link")
+        void shouldIgnoreRequestAboveLimit() {
+            givenRecentRequests(MAX_REQUESTS);
+
+            passwordRecoveryService.onPasswordRecoveryRequested(
+                    new PasswordRecoveryRequestedEvent(USER_ID));
+
+            then(mailService).shouldHaveNoInteractions();
+            then(passwordResetTokenRepository).should(never()).findByUserIdAndUsedFalse(any());
+            then(passwordResetTokenRepository).should(never()).save(any());
+        }
     }
 
     @Nested
@@ -159,6 +197,7 @@ class PasswordRecoveryServiceTest {
                     new PasswordResetRequest(TOKEN, "senha-nova-1", "senha-nova-1"));
 
             assertThat(user.getPassword()).isEqualTo("hash-novo");
+            assertThat(user.getTokenVersion()).isEqualTo(1);
             assertThat(token.isUsed()).isTrue();
         }
 
@@ -195,6 +234,7 @@ class PasswordRecoveryServiceTest {
                     .isInstanceOf(InvalidPasswordException.class);
 
             assertThat(token.isUsed()).isFalse();
+            assertThat(token.getUser().getTokenVersion()).isZero();
         }
     }
 }
