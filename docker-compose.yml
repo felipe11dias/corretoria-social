@@ -111,6 +111,12 @@ services:
       MAIL_HOST: mail
       MAIL_PORT: 1025
       MAIL_FROM: ${MAIL_FROM:-nao-responda@corretoria.app}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-http://localhost:5173/redefinir-senha}
+      PASSWORD_RESET_EXPIRATION: ${PASSWORD_RESET_EXPIRATION:-30}
+      PAYMENT_PIX_KEY: ${PAYMENT_PIX_KEY:-}
+      PAYMENT_RECEIVER_NAME: ${PAYMENT_RECEIVER_NAME:-}
+      SUBSCRIPTION_PRICE: ${SUBSCRIPTION_PRICE:-49.90}
+      SUBSCRIPTION_PERIOD: ${SUBSCRIPTION_PERIOD:-30}
     ports:
       - "8080:8080"
     restart: unless-stopped

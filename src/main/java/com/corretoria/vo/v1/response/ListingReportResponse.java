@@ -26,6 +26,7 @@ public record ListingReportResponse(
         ReportStatus status,
         long reportCountForListing,
         String decidedBy,
+        LocalDateTime decidedAt,
         LocalDateTime createdAt,
         LocalDateTime lastUpdatedAt) {
 }

@@ -20,11 +20,15 @@ import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.ProposalRepository;
 import com.corretoria.repository.SavedSearchRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.util.MoneyUtils;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ProposalCreationRequest;
 import com.corretoria.vo.v1.request.ProposalMessageCreationRequest;
+import com.corretoria.vo.v1.request.ProposalSearchRequest;
 import com.corretoria.vo.v1.request.ProposalStatusUpdateRequest;
 import com.corretoria.vo.v1.response.ProposalMessageResponse;
 import com.corretoria.vo.v1.response.ProposalResponse;
+import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
@@ -47,11 +51,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProposalService {
 
+    private static final BigDecimal PRICE_LIMIT_FACTOR = BigDecimal.TWO;
+
     private final ProposalRepository proposalRepository;
     private final ListingRepository listingRepository;
     private final SavedSearchRepository savedSearchRepository;
     private final ProposalMapper proposalMapper;
     private final NotificationService notificationService;
+    private final StorageService storageService;
     private final UserSecurity userSecurity;
 
     public ProposalService(
@@ -60,12 +67,14 @@ public class ProposalService {
             SavedSearchRepository savedSearchRepository,
             ProposalMapper proposalMapper,
             NotificationService notificationService,
+            StorageService storageService,
             UserSecurity userSecurity) {
         this.proposalRepository = proposalRepository;
         this.listingRepository = listingRepository;
         this.savedSearchRepository = savedSearchRepository;
         this.proposalMapper = proposalMapper;
         this.notificationService = notificationService;
+        this.storageService = storageService;
         this.userSecurity = userSecurity;
     }
 
@@ -80,6 +89,7 @@ public class ProposalService {
         User author = userSecurity.getAuthenticatedUser(authentication);
         Listing listing = getListingOrThrow(request.listingId());
         ensureListingIsActive(listing);
+        ensureAmountIsBelowLimit(request.amount(), listing);
 
         Proposal proposal = proposalMapper.toEntity(request);
         proposal.setListing(listing);
@@ -91,22 +101,26 @@ public class ProposalService {
         }
 
         Proposal created = proposalRepository.save(proposal);
-        notifyCounterparty(created, NotificationType.NEW_PROPOSAL, buildCreationMessage(created));
+        notifyOther(created, author, NotificationType.NEW_PROPOSAL,
+                buildCreationMessage(created));
 
-        return proposalMapper.toResponse(created);
+        return toResponse(created);
     }
 
     @Transactional(readOnly = true)
-    public Page<ProposalResponse> findMine(Authentication authentication, Pageable pageable) {
+    public Page<ProposalResponse> findMine(
+            ProposalSearchRequest request, Authentication authentication, Pageable pageable) {
+
         User participant = userSecurity.getAuthenticatedUser(authentication);
 
-        return proposalRepository.findByParticipantId(participant.getId(), pageable)
-                .map(proposalMapper::toResponse);
+        return proposalRepository.findByParticipantId(
+                        participant.getId(), request.status(), pageable)
+                .map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
     public ProposalResponse findById(Long id) {
-        return proposalMapper.toResponse(getProposalOrThrow(id));
+        return toResponse(getProposalOrThrow(id));
     }
 
     /**
@@ -131,7 +145,7 @@ public class ProposalService {
         notifyOther(decided, actor, NotificationType.PROPOSAL_STATUS_CHANGED,
                 buildStatusMessage(decided));
 
-        return proposalMapper.toResponse(decided);
+        return toResponse(decided);
     }
 
     /**
@@ -234,6 +248,19 @@ public class ProposalService {
         }
     }
 
+    /**
+     * O valor precisa ficar abaixo do dobro do preço pedido.
+     *
+     * <p>Vale para os dois lados: acima disso é erro de digitação, e o desfecho de uma proposta
+     * é definitivo — não há como corrigir o valor depois de aceito.
+     */
+    private void ensureAmountIsBelowLimit(BigDecimal amount, Listing listing) {
+        BigDecimal limit = listing.getPrice().multiply(PRICE_LIMIT_FACTOR);
+        if (amount.compareTo(limit) >= 0) {
+            throw InvalidProposalException.amountAboveLimit(MoneyUtils.formatReais(limit));
+        }
+    }
+
     private void ensureListingIsActive(Listing listing) {
         if (listing.getStatus() != ListingStatus.ACTIVE) {
             throw InvalidProposalException.listingIsNotActive();
@@ -272,15 +299,6 @@ public class ProposalService {
         return listing.getRealtor().getId().equals(user.getId());
     }
 
-    /** Avisa o lado que não abriu a negociação. */
-    private void notifyCounterparty(Proposal proposal, NotificationType type, String message) {
-        User recipient = proposal.getInitiator() == ProposalInitiator.CUSTOMER
-                ? proposal.getListing().getRealtor()
-                : proposal.getCustomer();
-
-        notificationService.notify(recipient, type, message);
-    }
-
     /** Avisa o participante que não é o autor da ação. */
     private void notifyOther(
             Proposal proposal, User actor, NotificationType type, String message) {
@@ -289,38 +307,47 @@ public class ProposalService {
         User realtor = proposal.getListing().getRealtor();
         User recipient = customer.getId().equals(actor.getId()) ? realtor : customer;
 
-        notificationService.notify(recipient, type, message);
+        notificationService.notify(recipient, NotificationContent.of(type, message)
+                .withProposalId(proposal.getId())
+                .withProposalStatus(proposal.getStatus())
+                .withAmount(proposal.getAmount())
+                .withListingId(proposal.getListing().getId())
+                .withListingTitle(proposal.getListing().getTitle())
+                .withActorId(actor.getId())
+                .withActorName(actor.getName()));
     }
 
     private String buildCreationMessage(Proposal proposal) {
-        return """
-                Nova proposta de R$ %s sobre o anúncio "%s".
-                Veja em /api/v1/proposals/%d."""
+        return "Nova proposta de %s sobre o anúncio \"%s\"."
                 .formatted(
-                        proposal.getAmount().toPlainString(),
-                        proposal.getListing().getTitle(),
-                        proposal.getId());
+                        MoneyUtils.formatReais(proposal.getAmount()),
+                        proposal.getListing().getTitle());
     }
 
     private String buildStatusMessage(Proposal proposal) {
-        return """
-                A proposta de R$ %s sobre o anúncio "%s" agora está %s.
-                Veja em /api/v1/proposals/%d."""
+        return "A proposta de %s sobre o anúncio \"%s\" agora está %s."
                 .formatted(
-                        proposal.getAmount().toPlainString(),
+                        MoneyUtils.formatReais(proposal.getAmount()),
                         proposal.getListing().getTitle(),
-                        proposal.getStatus(),
-                        proposal.getId());
+                        describe(proposal.getStatus()));
+    }
+
+    private String describe(ProposalStatus status) {
+        return switch (status) {
+            case PENDING -> "pendente";
+            case ACCEPTED -> "aceita";
+            case REJECTED -> "recusada";
+            case WITHDRAWN -> "retirada";
+        };
     }
 
     private String buildMessageNotification(Proposal proposal, User author) {
-        return """
-                %s enviou uma mensagem na proposta sobre o anúncio "%s".
-                Veja em /api/v1/proposals/%d."""
-                .formatted(
-                        author.getName(),
-                        proposal.getListing().getTitle(),
-                        proposal.getId());
+        return "%s enviou uma mensagem na proposta sobre o anúncio \"%s\"."
+                .formatted(author.getName(), proposal.getListing().getTitle());
+    }
+
+    private ProposalResponse toResponse(Proposal proposal) {
+        return proposalMapper.toResponse(proposal, storageService.baseUrl());
     }
 
     private Listing getListingOrThrow(Long id) {

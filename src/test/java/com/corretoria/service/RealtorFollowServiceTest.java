@@ -1,8 +1,8 @@
 package com.corretoria.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -17,11 +17,14 @@ import com.corretoria.mapper.SocialMapper;
 import com.corretoria.repository.RealtorFollowRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -49,6 +52,9 @@ class RealtorFollowServiceTest {
 
     @Mock
     private UserSecurity userSecurity;
+
+    @Captor
+    private ArgumentCaptor<NotificationContent> contentCaptor;
 
     @InjectMocks
     private RealtorFollowService realtorFollowService;
@@ -86,8 +92,12 @@ class RealtorFollowServiceTest {
 
             realtorFollowService.follow(REALTOR_ID, authentication);
 
-            then(notificationService).should()
-                    .notify(any(), eq(NotificationType.NEW_FOLLOWER), any());
+            then(notificationService).should().notify(any(), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(NotificationContent.of(
+                    NotificationType.NEW_FOLLOWER,
+                    "Usuario 2 começou a acompanhar você.")
+                    .withActorId(CUSTOMER_ID)
+                    .withActorName("Usuario 2"));
         }
 
         @Test

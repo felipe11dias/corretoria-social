@@ -1,6 +1,7 @@
 package com.corretoria.repository;
 
 import com.corretoria.entity.Proposal;
+import com.corretoria.enums.ProposalStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,10 +25,13 @@ public interface ProposalRepository extends JpaRepository<Proposal, Long> {
      */
     @Query("""
             SELECT p FROM Proposal p
-            WHERE p.customer.id = :userId
-               OR p.listing.realtor.id = :userId
+            WHERE (p.customer.id = :userId OR p.listing.realtor.id = :userId)
+              AND (:status IS NULL OR p.status = :status)
             """)
-    Page<Proposal> findByParticipantId(@Param("userId") Long userId, Pageable pageable);
+    Page<Proposal> findByParticipantId(
+            @Param("userId") Long userId,
+            @Param("status") ProposalStatus status,
+            Pageable pageable);
 
     /**
      * Houve negociação entre este cliente e este corretor?

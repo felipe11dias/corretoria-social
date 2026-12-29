@@ -26,6 +26,8 @@ import com.corretoria.vo.v1.request.PropertyRequest;
 import com.corretoria.vo.v1.request.VehicleRequest;
 import com.corretoria.vo.v1.response.ListingPhotoResponse;
 import com.corretoria.vo.v1.response.ListingResponse;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,18 +54,21 @@ public class ListingService {
     private final StorageService storageService;
     private final UserSecurity userSecurity;
     private final ApplicationEventPublisher eventPublisher;
+    private final Clock clock;
 
     public ListingService(
             ListingRepository listingRepository,
             ListingMapper listingMapper,
             StorageService storageService,
             UserSecurity userSecurity,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            Clock clock) {
         this.listingRepository = listingRepository;
         this.listingMapper = listingMapper;
         this.storageService = storageService;
         this.userSecurity = userSecurity;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
     }
 
     /**
@@ -164,11 +169,13 @@ public class ListingService {
                         request.maxPrice(),
                         request.propertyType(),
                         request.minBedrooms(),
+                        request.minBathrooms(),
                         request.minTotalArea(),
                         request.vehicleType(),
                         normalizedOrNull(request.brand()),
                         request.maxMileageKm(),
                         request.minManufactureYear(),
+                        highlightedAt(request),
                         request.latitude(),
                         request.longitude(),
                         request.radiusKm(),
@@ -224,6 +231,26 @@ public class ListingService {
 
         listingRepository.save(listing);
         storageService.delete(photo.getStorageKey());
+    }
+
+    /**
+     * Troca a capa do anúncio por uma foto já enviada.
+     *
+     * <p>A ordem das fotos não muda: capa é uma marca, não a primeira posição.
+     */
+    @Transactional
+    public ListingPhotoResponse changeCover(Long id, Long photoId) {
+        Listing listing = getListingOrThrow(id);
+        ListingPhoto newCover = findPhotoOrThrow(listing, photoId);
+
+        listing.getPhotos().forEach(photo -> photo.setCover(photo == newCover));
+
+        return listingMapper.toPhotoResponse(newCover, storageService.baseUrl());
+    }
+
+    /** Instante que o destaque precisa alcançar, ou nulo quando a busca não filtra por ele. */
+    private LocalDateTime highlightedAt(ListingSearchRequest request) {
+        return Boolean.TRUE.equals(request.highlighted()) ? LocalDateTime.now(clock) : null;
     }
 
     private void updateDetail(Listing listing, ListingUpdateRequest request) {

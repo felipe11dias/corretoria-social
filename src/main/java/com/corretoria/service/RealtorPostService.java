@@ -11,6 +11,7 @@ import com.corretoria.repository.RealtorPostRepository;
 import com.corretoria.security.UserSecurity;
 import com.corretoria.vo.v1.request.RealtorPostCommentCreationRequest;
 import com.corretoria.vo.v1.request.RealtorPostCreationRequest;
+import com.corretoria.vo.v1.request.RealtorPostUpdateRequest;
 import com.corretoria.vo.v1.response.RealtorPostCommentResponse;
 import com.corretoria.vo.v1.response.RealtorPostResponse;
 import org.springframework.data.domain.Page;
@@ -55,13 +56,44 @@ public class RealtorPostService {
         RealtorPost post = realtorPostMapper.toEntity(request);
         post.setRealtor(realtor);
 
-        return toResponse(realtorPostRepository.save(post));
+        return toResponse(realtorPostRepository.save(post), realtor);
     }
 
     @Transactional(readOnly = true)
-    public Page<RealtorPostResponse> findByRealtor(Long realtorId, Pageable pageable) {
+    public Page<RealtorPostResponse> findByRealtor(
+            Long realtorId, Pageable pageable, Authentication authentication) {
+
+        User viewer = userSecurity.findAuthenticatedUser(authentication).orElse(null);
         return realtorPostRepository.findByRealtorId(realtorId, pageable)
-                .map(this::toResponse);
+                .map(post -> toResponse(post, viewer));
+    }
+
+    @Transactional
+    public RealtorPostResponse update(
+            Long postId, RealtorPostUpdateRequest request, Authentication authentication) {
+
+        RealtorPost post = getPostOrThrow(postId);
+        post.setContent(request.content());
+
+        return toResponse(realtorPostRepository.save(post),
+                userSecurity.getAuthenticatedUser(authentication));
+    }
+
+    /** Remove a publicação e, por cascade, os comentários; as curtidas saem pelo banco. */
+    @Transactional
+    public void delete(Long postId) {
+        realtorPostRepository.delete(getPostOrThrow(postId));
+    }
+
+    @Transactional
+    public void deleteComment(Long postId, Long commentId) {
+        RealtorPost post = getPostOrThrow(postId);
+        boolean removed = post.getComments()
+                .removeIf(comment -> comment.getId().equals(commentId));
+
+        if (!removed) {
+            throw ResourceNotFoundException.realtorPostComment(commentId);
+        }
     }
 
     @Transactional
@@ -99,7 +131,7 @@ public class RealtorPostService {
             realtorPostLikeRepository.save(like);
         }
 
-        return toResponse(post);
+        return toResponse(post, user);
     }
 
     @Transactional
@@ -110,16 +142,18 @@ public class RealtorPostService {
         realtorPostLikeRepository.findByPostIdAndUserId(postId, user.getId())
                 .ifPresent(realtorPostLikeRepository::delete);
 
-        return toResponse(post);
+        return toResponse(post, user);
     }
 
     /**
      * O total de curtidas é contado no banco, e não pelo tamanho de uma coleção mapeada: uma
      * publicação popular carregaria milhares de vínculos só para exibir um número.
      */
-    private RealtorPostResponse toResponse(RealtorPost post) {
+    private RealtorPostResponse toResponse(RealtorPost post, User viewer) {
+        boolean likedByMe = viewer != null
+                && realtorPostLikeRepository.existsByPostIdAndUserId(post.getId(), viewer.getId());
         return realtorPostMapper.toResponse(
-                post, realtorPostLikeRepository.countByPostId(post.getId()));
+                post, realtorPostLikeRepository.countByPostId(post.getId()), likedByMe);
     }
 
     private RealtorPost getPostOrThrow(Long postId) {

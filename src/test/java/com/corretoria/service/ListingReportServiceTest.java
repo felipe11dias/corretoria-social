@@ -23,16 +23,26 @@ import com.corretoria.repository.ListingReportRepository;
 import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ListingReportCreationRequest;
 import com.corretoria.vo.v1.request.ListingReportStatusUpdateRequest;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -63,6 +73,15 @@ class ListingReportServiceTest {
 
     @Mock
     private UserSecurity userSecurity;
+
+    @Captor
+    private ArgumentCaptor<NotificationContent> contentCaptor;
+
+    @Mock
+    private StorageService storageService;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-29T10:00:00Z"), ZoneOffset.UTC);
 
     @InjectMocks
     private ListingReportService listingReportService;
@@ -128,8 +147,16 @@ class ListingReportServiceTest {
             listingReportService.report(LISTING_ID, aRequest(), authentication);
 
             assertThat(report.getStatus()).isEqualTo(ReportStatus.OPEN);
-            then(notificationService).should()
-                    .notify(any(), eq(NotificationType.LISTING_REPORTED), any());
+            then(notificationService).should().notify(any(), contentCaptor.capture());
+            assertThat(contentCaptor.getValue()).isEqualTo(NotificationContent.of(
+                    NotificationType.LISTING_REPORTED,
+                    "Denúncia sobre o anúncio \"Apartamento na Aldeota\". "
+                            + "Motivo: suspeita de fraude.")
+                    .withListingReportId(REPORT_ID)
+                    .withListingId(LISTING_ID)
+                    .withListingTitle("Apartamento na Aldeota")
+                    .withActorId(REPORTER_ID)
+                    .withActorName("Usuario 2"));
         }
 
         @Test
@@ -197,7 +224,28 @@ class ListingReportServiceTest {
                     new ListingReportStatusUpdateRequest(ReportStatus.REVIEWED));
 
             assertThat(report.getStatus()).isEqualTo(ReportStatus.REVIEWED);
+            assertThat(report.getDecidedAt()).isEqualTo(LocalDateTime.of(2026, 12, 29, 10, 0));
             then(listingRepository).shouldHaveNoInteractions();
+        }
+
+        @ParameterizedTest
+        @CsvSource({"REVIEWED, foi aceita", "DISMISSED, não encontrou problema"})
+        @DisplayName("decide - qualquer desfecho - avisa só quem denunciou, sem dizer quem decidiu")
+        void shouldNotifyOnlyTheReporter(ReportStatus decision, String excerpt) {
+            ListingReport report = aReport(ReportStatus.OPEN);
+            given(listingReportRepository.findById(REPORT_ID)).willReturn(Optional.of(report));
+            given(listingReportRepository.save(report)).willReturn(report);
+
+            listingReportService.decide(REPORT_ID, new ListingReportStatusUpdateRequest(decision));
+
+            ArgumentCaptor<NotificationContent> content =
+                    ArgumentCaptor.forClass(NotificationContent.class);
+            then(notificationService).should().notify(eq(report.getReporter()), content.capture());
+            then(notificationService).shouldHaveNoMoreInteractions();
+            assertThat(content.getValue().type()).isEqualTo(NotificationType.LISTING_REPORT_DECIDED);
+            assertThat(content.getValue().message()).contains(excerpt);
+            assertThat(content.getValue().listingReportId()).isEqualTo(REPORT_ID);
+            assertThat(content.getValue().actorName()).isNull();
         }
 
         @Test

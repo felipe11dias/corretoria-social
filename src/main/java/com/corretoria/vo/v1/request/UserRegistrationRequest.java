@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +30,8 @@ public record UserRegistrationRequest(
 
         @NotBlank(message = "O login é obrigatório")
         @Size(min = 4, max = 255, message = "O login deve ter entre 4 e 255 caracteres")
+        // Quem entra pode digitar e-mail ou login; é o "@" que diz qual dos dois foi digitado.
+        @Pattern(regexp = "[^@]*", message = "O login não pode conter @")
         String login,
 
         // O limite superior é do BCrypt: ele ignora o que passa de 72 bytes.

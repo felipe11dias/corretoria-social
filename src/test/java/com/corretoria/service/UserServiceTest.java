@@ -18,6 +18,7 @@ import com.corretoria.exception.InvalidPasswordException;
 import com.corretoria.exception.ResourceNotFoundException;
 import com.corretoria.mapper.AddressMapper;
 import com.corretoria.mapper.UserMapper;
+import com.corretoria.security.UserSecurity;
 import com.corretoria.repository.RoleRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.vo.v1.request.AddressRequest;
@@ -68,6 +69,9 @@ class UserServiceTest {
 
     @Mock
     private AddressMapper addressMapper;
+
+    @Mock
+    private UserSecurity userSecurity;
 
     @InjectMocks
     private UserService userService;

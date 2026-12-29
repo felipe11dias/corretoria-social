@@ -1,6 +1,7 @@
 package com.corretoria.entity;
 
 import com.corretoria.enums.NotificationType;
+import com.corretoria.enums.ProposalStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,8 +26,13 @@ import lombok.Setter;
  * adicional, de melhor esforço, e um SMTP fora do ar não pode fazer o usuário perder o
  * registro.
  *
- * <p>Guarda a mensagem já redigida, e não os dados para montá-la depois: assim o histórico
+ * <p>Guarda a mensagem já redigida e uma fotografia dos dados que ela cita: assim o histórico
  * continua legível mesmo que o anúncio ou a proposta que a originou mude ou saia do ar.
+ *
+ * <p>Os recursos relacionados são guardados <strong>só pelo id</strong>, e não como associação:
+ * quem lê a notificação quer o destino do link, não o objeto. O banco anula o id quando o
+ * recurso é excluído. Todas essas colunas são {@code updatable = false} — a notificação só muda
+ * de não lida para lida, e regravar um id lido antes da exclusão violaria a chave estrangeira.
  */
 @Getter
 @Setter
@@ -54,6 +61,39 @@ public class Notification extends Auditable {
 
     @Column(name = "read", nullable = false)
     private boolean read;
+
+    @Column(name = "listing_id", updatable = false)
+    private Long listingId;
+
+    @Column(name = "proposal_id", updatable = false)
+    private Long proposalId;
+
+    @Column(name = "review_id", updatable = false)
+    private Long reviewId;
+
+    @Column(name = "listing_report_id", updatable = false)
+    private Long listingReportId;
+
+    /** Quem praticou o ato; nulo quando o aviso parte do próprio sistema. */
+    @Column(name = "actor_id", updatable = false)
+    private Long actorId;
+
+    @Column(name = "actor_name", updatable = false)
+    private String actorName;
+
+    @Column(name = "listing_title", updatable = false)
+    private String listingTitle;
+
+    @Column(name = "saved_search_title", updatable = false)
+    private String savedSearchTitle;
+
+    /** Valor da proposta ou, no casamento de busca, preço do anúncio. */
+    @Column(name = "amount", precision = 15, scale = 2, updatable = false)
+    private BigDecimal amount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "proposal_status", length = 20, updatable = false)
+    private ProposalStatus proposalStatus;
 
     /** Exigido pelo JPA e pelo MapStruct (ver {@link User#User()}). */
     public Notification() {

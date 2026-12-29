@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
@@ -65,6 +66,10 @@ public class ListingReport extends Auditable {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private ReportStatus status = ReportStatus.OPEN;
+
+    /** Nulo enquanto a denúncia está em aberto. */
+    @Column(name = "decided_at")
+    private LocalDateTime decidedAt;
 
     /** Exigido pelo JPA e pelo MapStruct (ver {@link User#User()}). */
     public ListingReport() {

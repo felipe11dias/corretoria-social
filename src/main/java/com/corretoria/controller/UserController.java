@@ -23,6 +23,7 @@ import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -107,6 +108,21 @@ public class UserController {
 
         URI location = URI.create(model.getRequiredLink(IanaLinkRelations.SELF).getHref());
         return ResponseEntity.created(location).body(model);
+    }
+
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(
+            summary = "Consulta quem está autenticado",
+            description = "Cadastro e papéis do dono do token: é o que a tela consulta após o login.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Usuário do token"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content)
+    })
+    public EntityModel<UserResponse> findAuthenticated(Authentication authentication) {
+        return userModelAssembler.toModel(userService.findAuthenticated(authentication));
     }
 
     @GetMapping("/{id}")

@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -58,6 +59,14 @@ public class User extends Auditable {
     @Column(name = "password", nullable = false)
     private String password;
 
+    /**
+     * Até quando os anúncios deste corretor aparecem em destaque; nulo para quem nunca assinou.
+     *
+     * <p>Quem escreve aqui é só a ativação ou o cancelamento da {@link RealtorSubscription}.
+     */
+    @Column(name = "highlighted_until")
+    private LocalDateTime highlightedUntil;
+
     // @BatchSize evita o N+1 da listagem paginada do administrador: em vez de uma consulta
     // de papéis por usuário, o Hibernate agrupa os ids em lotes. É a saída compatível com
     // paginação — "join fetch" sobre coleção obrigaria o Hibernate a paginar em memória.
@@ -101,6 +110,10 @@ public class User extends Auditable {
     public void replaceAddresses(List<Address> newAddresses) {
         addresses.clear();
         newAddresses.forEach(this::addAddress);
+    }
+
+    public boolean isHighlightedAt(LocalDateTime moment) {
+        return highlightedUntil != null && highlightedUntil.isAfter(moment);
     }
 
     public void addAddress(Address address) {

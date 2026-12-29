@@ -31,16 +31,19 @@ public class ListingFavoriteService {
     private final ListingFavoriteRepository listingFavoriteRepository;
     private final ListingRepository listingRepository;
     private final SocialMapper socialMapper;
+    private final StorageService storageService;
     private final UserSecurity userSecurity;
 
     public ListingFavoriteService(
             ListingFavoriteRepository listingFavoriteRepository,
             ListingRepository listingRepository,
             SocialMapper socialMapper,
+            StorageService storageService,
             UserSecurity userSecurity) {
         this.listingFavoriteRepository = listingFavoriteRepository;
         this.listingRepository = listingRepository;
         this.socialMapper = socialMapper;
+        this.storageService = storageService;
         this.userSecurity = userSecurity;
     }
 
@@ -53,7 +56,8 @@ public class ListingFavoriteService {
                 .findByCustomerIdAndListingId(customer.getId(), listingId)
                 .orElseGet(() -> newFavorite(customer, listingId));
 
-        return socialMapper.toResponse(listingFavoriteRepository.save(favorite));
+        return socialMapper.toResponse(
+                listingFavoriteRepository.save(favorite), storageService.baseUrl());
     }
 
     @Transactional
@@ -69,8 +73,10 @@ public class ListingFavoriteService {
     public Page<ListingFavoriteResponse> findMine(Authentication authentication, Pageable pageable) {
         User customer = userSecurity.getAuthenticatedUser(authentication);
 
+        String photoBaseUrl = storageService.baseUrl();
+
         return listingFavoriteRepository.findByCustomerId(customer.getId(), pageable)
-                .map(socialMapper::toResponse);
+                .map(favorite -> socialMapper.toResponse(favorite, photoBaseUrl));
     }
 
     private ListingFavorite newFavorite(User customer, Long listingId) {

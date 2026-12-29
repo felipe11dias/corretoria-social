@@ -6,6 +6,8 @@ import com.corretoria.enums.NotificationType;
 import com.corretoria.event.ListingPublishedEvent;
 import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.SavedSearchRepository;
+import com.corretoria.util.MoneyUtils;
+import com.corretoria.vo.shared.NotificationContent;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,24 +70,27 @@ public class ListingMatchingService {
         log.debug("Anúncio {} casou com {} busca(s) salva(s)", listing.getId(), matches.size());
 
         for (SavedSearch search : matches) {
-            notificationService.notify(
-                    search.getCustomer(),
-                    NotificationType.SEARCH_MATCH,
-                    buildMessage(search, listing));
+            notificationService.notify(search.getCustomer(), buildContent(search, listing));
         }
     }
 
+    /** Sem autor: quem casou o anúncio com a busca foi o sistema, não uma pessoa. */
+    private NotificationContent buildContent(SavedSearch search, Listing listing) {
+        return NotificationContent.of(NotificationType.SEARCH_MATCH, buildMessage(search, listing))
+                .withListingId(listing.getId())
+                .withListingTitle(listing.getTitle())
+                .withSavedSearchTitle(search.getTitle())
+                .withAmount(listing.getPrice());
+    }
+
     private String buildMessage(SavedSearch search, Listing listing) {
-        return """
-                Um anúncio novo casou com a sua busca "%s": %s — R$ %s, em %s, %s/%s.
-                Veja em /api/v1/listings/%d."""
+        return "Um anúncio novo casou com a sua busca \"%s\": %s — %s, em %s, %s/%s."
                 .formatted(
                         search.getTitle(),
                         listing.getTitle(),
-                        listing.getPrice().toPlainString(),
+                        MoneyUtils.formatReais(listing.getPrice()),
                         listing.getNeighborhood(),
                         listing.getCity(),
-                        listing.getState(),
-                        listing.getId());
+                        listing.getState());
     }
 }

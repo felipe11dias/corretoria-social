@@ -3,6 +3,7 @@ package com.corretoria.controller;
 import com.corretoria.service.ProposalService;
 import com.corretoria.vo.v1.request.ProposalCreationRequest;
 import com.corretoria.vo.v1.request.ProposalMessageCreationRequest;
+import com.corretoria.vo.v1.request.ProposalSearchRequest;
 import com.corretoria.vo.v1.request.ProposalStatusUpdateRequest;
 import com.corretoria.vo.v1.response.ProposalMessageResponse;
 import com.corretoria.vo.v1.response.ProposalResponse;
@@ -27,6 +28,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -82,7 +84,8 @@ public class ProposalController {
                     A direção é deduzida de quem está autenticado, não informada no corpo. \
                     Cliente propõe sobre um anúncio do catálogo; corretor propõe o próprio \
                     anúncio a partir de uma busca pública, e aí `savedSearchId` é obrigatório. \
-                    Só anúncio `ACTIVE` aceita proposta.""")
+                    Só anúncio `ACTIVE` aceita proposta, e o valor fica abaixo do dobro do \
+                    preço pedido.""")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Criada, com cabeçalho Location"),
             @ApiResponse(responseCode = "400",
@@ -114,17 +117,20 @@ public class ProposalController {
             summary = "Lista as próprias negociações",
             description = """
                     Uma lista só, com os dois papéis: as propostas em que o usuário é o \
-                    cliente e as dos anúncios em que ele é o corretor.""")
+                    cliente e as dos anúncios em que ele é o corretor. `status` filtra pela \
+                    situação; sem ele, vêm todas.""")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de propostas"),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content)
     })
     public PagedModel<EntityModel<ProposalResponse>> findMine(
+            @ModelAttribute ProposalSearchRequest request,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication) {
 
-        Page<ProposalResponse> page = proposalService.findMine(authentication, pageable);
+        Page<ProposalResponse> page = proposalService.findMine(
+                request, authentication, pageable);
         return pagedResourcesAssembler.toModel(page, proposalModelAssembler);
     }
 

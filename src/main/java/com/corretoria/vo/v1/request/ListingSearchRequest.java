@@ -37,11 +37,13 @@ public record ListingSearchRequest(
         BigDecimal maxPrice,
         PropertyType propertyType,
         Integer minBedrooms,
+        Integer minBathrooms,
         BigDecimal minTotalArea,
         VehicleType vehicleType,
         String brand,
         Integer maxMileageKm,
         Integer minManufactureYear,
+        Boolean highlighted,
         BigDecimal latitude,
         BigDecimal longitude,
         Integer radiusKm) {

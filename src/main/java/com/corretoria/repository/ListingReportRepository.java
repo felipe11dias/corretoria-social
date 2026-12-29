@@ -22,4 +22,6 @@ public interface ListingReportRepository extends JpaRepository<ListingReport, Lo
             Long listingId, Long reporterId, ReportStatus status);
 
     long countByListingId(Long listingId);
+
+    Page<ListingReport> findByReporterId(Long reporterId, Pageable pageable);
 }

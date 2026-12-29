@@ -1,5 +1,7 @@
 package com.corretoria.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -9,6 +11,7 @@ import com.corretoria.entity.RealtorPost;
 import com.corretoria.entity.RealtorPostComment;
 import com.corretoria.entity.RealtorPostLike;
 import com.corretoria.entity.User;
+import com.corretoria.exception.ResourceNotFoundException;
 import com.corretoria.mapper.RealtorPostMapper;
 import com.corretoria.repository.RealtorPostLikeRepository;
 import com.corretoria.repository.RealtorPostRepository;
@@ -112,6 +115,43 @@ class RealtorPostServiceTest {
             realtorPostService.unlike(POST_ID, authentication);
 
             then(realtorPostLikeRepository).should(never()).delete(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteComment")
+    class DeleteComment {
+
+        @Test
+        @DisplayName("deleteComment - comentário desta publicação - remove")
+        void shouldRemoveComment() {
+            RealtorPost post = aPostWithComment(7L);
+            given(realtorPostRepository.findById(POST_ID)).willReturn(Optional.of(post));
+
+            realtorPostService.deleteComment(POST_ID, 7L);
+
+            assertThat(post.getComments()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("deleteComment - comentário de outra publicação - lança ResourceNotFoundException")
+        void shouldRejectCommentOfAnotherPost() {
+            // A autorização olha o dono da publicação da URL: sem esta conferência, o dono de um
+            // mural apagaria comentário de qualquer outro.
+            RealtorPost post = aPostWithComment(7L);
+            given(realtorPostRepository.findById(POST_ID)).willReturn(Optional.of(post));
+
+            assertThatThrownBy(() -> realtorPostService.deleteComment(POST_ID, 8L))
+                    .isInstanceOf(ResourceNotFoundException.class);
+            assertThat(post.getComments()).hasSize(1);
+        }
+
+        private RealtorPost aPostWithComment(Long commentId) {
+            RealtorPost post = aPost();
+            RealtorPostComment comment = new RealtorPostComment();
+            comment.setId(commentId);
+            post.addComment(comment);
+            return post;
         }
     }
 

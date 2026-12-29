@@ -1,6 +1,9 @@
 package com.corretoria.service;
 
+import com.corretoria.entity.User;
+import com.corretoria.repository.UserRepository;
 import com.corretoria.security.JwtService;
+import com.corretoria.util.TextUtils;
 import com.corretoria.vo.v1.request.LoginRequest;
 import com.corretoria.vo.v1.response.AuthResponse;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -21,13 +24,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthenticationService {
 
+    private static final String EMAIL_SIGN = "@";
+
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
     public AuthenticationService(
-            AuthenticationManager authenticationManager, JwtService jwtService) {
+            AuthenticationManager authenticationManager,
+            JwtService jwtService,
+            UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -38,10 +47,27 @@ public class AuthenticationService {
      */
     public AuthResponse authenticate(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.login(), request.password()));
+                new UsernamePasswordAuthenticationToken(
+                        resolveLogin(request.login()), request.password()));
 
         String token = jwtService.generateToken(authentication.getName());
 
         return AuthResponse.bearer(token, jwtService.expiration());
+    }
+
+    /**
+     * Login correspondente ao que foi digitado, que pode ser o e-mail.
+     *
+     * <p>A tradução acontece só aqui, e não no {@code CustomUserDetailsService}: ele também
+     * resolve o dono do token a cada requisição, e ali o texto é sempre um login. E-mail sem
+     * cadastro segue adiante como veio e falha como qualquer credencial errada.
+     */
+    private String resolveLogin(String typed) {
+        if (!typed.contains(EMAIL_SIGN)) {
+            return typed;
+        }
+        return userRepository.findByEmail(TextUtils.normalize(typed))
+                .map(User::getLogin)
+                .orElse(typed);
     }
 }

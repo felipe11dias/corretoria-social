@@ -3,6 +3,7 @@ package com.corretoria.controller;
 import com.corretoria.service.RealtorPostService;
 import com.corretoria.vo.v1.request.RealtorPostCommentCreationRequest;
 import com.corretoria.vo.v1.request.RealtorPostCreationRequest;
+import com.corretoria.vo.v1.request.RealtorPostUpdateRequest;
 import com.corretoria.vo.v1.response.RealtorPostCommentResponse;
 import com.corretoria.vo.v1.response.RealtorPostResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,6 +54,13 @@ public class RealtorPostController {
     /** Publicar no mural de alguém é falar em nome dele. */
     private static final String OWN_WALL = "@realtorPostSecurity.isOwnWall(#realtorId, authentication)";
 
+    private static final String POST_OWNER_OR_ADMIN =
+            "hasRole('ADMIN') or @realtorPostSecurity.isPostOwner(#postId, authentication)";
+
+    /** O dono do mural também modera o que escrevem nele. */
+    private static final String COMMENT_DELETER = "hasRole('ADMIN') or "
+            + "@realtorPostSecurity.canDeleteComment(#postId, #commentId, authentication)";
+
     private final RealtorPostService realtorPostService;
 
     public RealtorPostController(RealtorPostService realtorPostService) {
@@ -83,14 +91,76 @@ public class RealtorPostController {
     }
 
     @GetMapping("/realtors/{realtorId}/posts")
-    @Operation(summary = "Lista o mural do corretor", description = "Endpoint público.")
+    @Operation(summary = "Lista o mural do corretor", 
+            description = "Endpoint público. Com token, `likedByMe` diz se quem consulta já curtiu.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "Página de publicações"))
     public Page<RealtorPostResponse> findByRealtor(
             @PathVariable Long realtorId,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable) {
+            Pageable pageable,
+            Authentication authentication) {
 
-        return realtorPostService.findByRealtor(realtorId, pageable);
+        return realtorPostService.findByRealtor(realtorId, pageable, authentication);
+    }
+
+    @PutMapping("/posts/{postId}")
+    @PreAuthorize("@realtorPostSecurity.isPostOwner(#postId, authentication)")
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(summary = "Edita a publicação",
+            description = "Exclusivo de quem publicou: nem o administrador fala em nome do corretor.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Publicação atualizada"),
+            @ApiResponse(responseCode = "400", description = "Conteúdo vazio ou longo demais",
+                    content = @Content),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content),
+            @ApiResponse(responseCode = "403", description = "Publicação de outro corretor",
+                    content = @Content)
+    })
+    public RealtorPostResponse update(
+            @PathVariable Long postId,
+            @Valid @RequestBody RealtorPostUpdateRequest request,
+            Authentication authentication) {
+
+        return realtorPostService.update(postId, request, authentication);
+    }
+
+    @DeleteMapping("/posts/{postId}")
+    @PreAuthorize(POST_OWNER_OR_ADMIN)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(summary = "Exclui a publicação",
+            description = "Remove também comentários e curtidas. Dono ou `ROLE_ADMIN`.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Publicação excluída"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content),
+            @ApiResponse(responseCode = "403", description = "Publicação de outro corretor",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Publicação inexistente",
+                    content = @Content)
+    })
+    public void delete(@PathVariable Long postId) {
+        realtorPostService.delete(postId);
+    }
+
+    @DeleteMapping("/posts/{postId}/comments/{commentId}")
+    @PreAuthorize(COMMENT_DELETER)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(summary = "Exclui um comentário",
+            description = "De quem comentou, do dono do mural ou de `ROLE_ADMIN`.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Comentário excluído"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content),
+            @ApiResponse(responseCode = "403", description = "Comentário de outra pessoa",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Publicação ou comentário inexistente",
+                    content = @Content)
+    })
+    public void deleteComment(@PathVariable Long postId, @PathVariable Long commentId) {
+        realtorPostService.deleteComment(postId, commentId);
     }
 
     @PostMapping("/posts/{postId}/comments")

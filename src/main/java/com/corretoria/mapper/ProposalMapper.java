@@ -1,17 +1,15 @@
 package com.corretoria.mapper;
 
-import com.corretoria.entity.Listing;
 import com.corretoria.entity.Proposal;
 import com.corretoria.entity.ProposalMessage;
 import com.corretoria.entity.User;
 import com.corretoria.vo.v1.request.ProposalCreationRequest;
 import com.corretoria.vo.v1.request.ProposalMessageCreationRequest;
 import com.corretoria.vo.v1.response.CustomerSummaryResponse;
-import com.corretoria.vo.v1.response.ListingSummaryResponse;
 import com.corretoria.vo.v1.response.ProposalMessageResponse;
 import com.corretoria.vo.v1.response.ProposalResponse;
-import com.corretoria.vo.v1.response.RealtorSummaryResponse;
 import com.corretoria.vo.v1.response.UserSummaryResponse;
+import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -23,7 +21,7 @@ import org.mapstruct.Mapping;
  * de papel, que são do serviço. É o que impede o corpo da requisição de escolher em nome de
  * quem — ou contra quem — negociar.
  */
-@Mapper
+@Mapper(uses = {RealtorSummaryMapper.class, ListingSummaryMapper.class})
 public interface ProposalMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -45,15 +43,13 @@ public interface ProposalMapper {
      */
     @Mapping(target = "realtor", source = "listing.realtor")
     @Mapping(target = "originSavedSearchId", source = "originSavedSearch.id")
-    ProposalResponse toResponse(Proposal proposal);
+    ProposalResponse toResponse(Proposal proposal, @Context String photoBaseUrl);
 
     ProposalMessageResponse toMessageResponse(ProposalMessage message);
 
-    ListingSummaryResponse toListingSummary(Listing listing);
 
     CustomerSummaryResponse toCustomerSummary(User customer);
 
-    RealtorSummaryResponse toRealtorSummary(User realtor);
 
     UserSummaryResponse toUserSummary(User user);
 }

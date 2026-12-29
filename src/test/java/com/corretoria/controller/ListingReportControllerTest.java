@@ -104,7 +104,7 @@ class ListingReportControllerTest {
         return new ListingReportResponse(REPORT_ID, null,
                 new UserSummaryResponse(2L, "Cliente Demonstracao"),
                 ReportReason.SUSPECTED_FRAUD, "Preço fora do mercado", status,
-                2, status == ReportStatus.OPEN ? null : "admin.demo", null, null);
+                2, status == ReportStatus.OPEN ? null : "admin.demo", null, null, null);
     }
 
     private static String creationJson() {

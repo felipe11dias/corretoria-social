@@ -11,6 +11,7 @@ import com.corretoria.mapper.SocialMapper;
 import com.corretoria.repository.RealtorFollowRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.response.RealtorFollowResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -95,8 +96,11 @@ public class RealtorFollowService {
         follow.setRealtor(realtor);
         RealtorFollow saved = realtorFollowRepository.save(follow);
 
-        notificationService.notify(realtor, NotificationType.NEW_FOLLOWER,
-                "%s começou a acompanhar você.".formatted(customer.getName()));
+        notificationService.notify(realtor, NotificationContent.of(
+                NotificationType.NEW_FOLLOWER,
+                "%s começou a acompanhar você.".formatted(customer.getName()))
+                .withActorId(customer.getId())
+                .withActorName(customer.getName()));
 
         return saved;
     }

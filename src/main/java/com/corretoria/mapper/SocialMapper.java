@@ -1,13 +1,10 @@
 package com.corretoria.mapper;
 
-import com.corretoria.entity.Listing;
 import com.corretoria.entity.ListingFavorite;
 import com.corretoria.entity.RealtorFollow;
-import com.corretoria.entity.User;
 import com.corretoria.vo.v1.response.ListingFavoriteResponse;
-import com.corretoria.vo.v1.response.ListingSummaryResponse;
 import com.corretoria.vo.v1.response.RealtorFollowResponse;
-import com.corretoria.vo.v1.response.RealtorSummaryResponse;
+import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 
 /**
@@ -18,14 +15,12 @@ import org.mapstruct.Mapper;
  * relação entre quem chama e o que está na rota. Um mapeador por vínculo seriam duas classes
  * de três linhas cada.
  */
-@Mapper
+@Mapper(uses = {RealtorSummaryMapper.class, ListingSummaryMapper.class})
 public interface SocialMapper {
 
-    ListingFavoriteResponse toResponse(ListingFavorite favorite);
+    ListingFavoriteResponse toResponse(ListingFavorite favorite, @Context String photoBaseUrl);
 
     RealtorFollowResponse toResponse(RealtorFollow follow);
 
-    ListingSummaryResponse toListingSummary(Listing listing);
 
-    RealtorSummaryResponse toRealtorSummary(User realtor);
 }

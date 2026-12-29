@@ -15,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -74,7 +76,26 @@ public class NotificationController {
             summary = "Lista as próprias notificações",
             description = """
                     Paginado, das mais recentes para as mais antigas. O cabeçalho \
-                    `X-Corretoria-Unread-Count` traz quantas ainda não foram lidas.""")
+                    `X-Corretoria-Unread-Count` traz quantas ainda não foram lidas.
+
+                    Além da mensagem pronta, cada item traz em campos próprios o recurso \
+                    relacionado e os dados que a mensagem cita, conforme o `type`:
+
+                    - `SEARCH_MATCH`: `listingId`, `listingTitle`, `savedSearchTitle` e \
+                    `amount` (preço do anúncio);
+                    - `NEW_PROPOSAL`, `PROPOSAL_STATUS_CHANGED` e `NEW_PROPOSAL_MESSAGE`: \
+                    `proposalId`, `proposalStatus`, `amount` (valor da proposta), `listingId`, \
+                    `listingTitle`, `actorId` e `actorName`;
+                    - `NEW_REVIEW`: `reviewId`, `actorId` e `actorName`;
+                    - `NEW_FOLLOWER`: `actorId` e `actorName`;
+                    - `LISTING_REPORTED`: `listingReportId`, `listingId`, `listingTitle`, \
+                    `actorId` e `actorName`;
+                    - `LISTING_REPORT_DECIDED`: `listingReportId`, `listingId` e `listingTitle`;
+                    - `DONATION_CONFIRMED` e `SUBSCRIPTION_ACTIVATED`: `amount` (valor pago).
+
+                    Os campos que não se aplicam ao tipo vêm nulos, assim como todos eles nas \
+                    notificações antigas. Um id também fica nulo se o recurso for excluído; \
+                    título, valor, situação e nomes são os do momento do aviso.""")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de notificações"),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
@@ -90,6 +111,22 @@ public class NotificationController {
                 .header(UNREAD_COUNT_HEADER,
                         String.valueOf(notificationService.countUnread(authentication)))
                 .body(pagedResourcesAssembler.toModel(page, notificationModelAssembler));
+    }
+
+    @PatchMapping("/read")
+    @PreAuthorize(AUTHENTICATED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @SecurityRequirement(name = BEARER_AUTH)
+    @Operation(
+            summary = "Marca todas as próprias notificações como lidas",
+            description = "Idempotente.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Todas lidas"),
+            @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
+                    content = @Content)
+    })
+    public void markAllAsRead(Authentication authentication) {
+        notificationService.markAllAsRead(authentication);
     }
 
     @PatchMapping("/{id}/read")

@@ -58,6 +58,28 @@ public class ForbiddenOperationException extends RuntimeException {
                 "A decisão da denúncia é REVIEWED ou DISMISSED: OPEN é de onde ela parte");
     }
 
+    /** Quem afirma que o dinheiro chegou é quem confere a conta, nunca quem diz que pagou. */
+    public static ForbiddenOperationException onlyAdminConfirmsPayment() {
+        return new ForbiddenOperationException(
+                "A confirmação do pagamento é do administrador; você pode cancelar o pedido");
+    }
+
+    public static ForbiddenOperationException onlyAdminEndsPaidPeriod() {
+        return new ForbiddenOperationException(
+                "O período já está pago e vale até o fim: ele não renova sozinho. "
+                        + "Para encerrar antes, fale com a administração");
+    }
+
+    public static ForbiddenOperationException paymentAlreadyDecided() {
+        return new ForbiddenOperationException(
+                "O pedido já foi concluído ou cancelado e não muda mais");
+    }
+
+    public static ForbiddenOperationException paymentCannotReturnToPending() {
+        return new ForbiddenOperationException(
+                "PENDING é o estado inicial do pedido, não um desfecho");
+    }
+
     public static ForbiddenOperationException cannotFollowYourself() {
         return new ForbiddenOperationException("Não é possível acompanhar a si mesmo");
     }

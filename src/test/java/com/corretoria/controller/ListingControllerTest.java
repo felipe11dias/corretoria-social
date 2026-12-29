@@ -127,7 +127,7 @@ class ListingControllerTest {
                 ListingStatus.ACTIVE, "Apartamento na Aldeota", "Três quartos, nascente",
                 new BigDecimal("450000.00"), "Aldeota", "Fortaleza", "CE",
                 new BigDecimal("-3.7327"), new BigDecimal("-38.5270"),
-                new RealtorSummaryResponse(1L, "João Silva"), null, null, List.of(), null, null);
+                new RealtorSummaryResponse(1L, "João Silva", false), null, null, List.of(), null, null);
     }
 
     private static String creationJson() {

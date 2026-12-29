@@ -4,6 +4,7 @@ import com.corretoria.entity.Listing;
 import com.corretoria.entity.ListingReport;
 import com.corretoria.entity.User;
 import com.corretoria.enums.NotificationType;
+import com.corretoria.enums.ReportReason;
 import com.corretoria.enums.ReportStatus;
 import com.corretoria.enums.RoleName;
 import com.corretoria.exception.DuplicateResourceException;
@@ -14,10 +15,14 @@ import com.corretoria.repository.ListingReportRepository;
 import com.corretoria.repository.ListingRepository;
 import com.corretoria.repository.UserRepository;
 import com.corretoria.security.UserSecurity;
+import com.corretoria.vo.shared.NotificationContent;
 import com.corretoria.vo.v1.request.ListingReportCreationRequest;
 import com.corretoria.vo.v1.request.ListingReportSearchRequest;
 import com.corretoria.vo.v1.request.ListingReportStatusUpdateRequest;
 import com.corretoria.vo.v1.response.ListingReportResponse;
+import com.corretoria.vo.v1.response.OwnListingReportResponse;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,7 +50,9 @@ public class ListingReportService {
     private final UserRepository userRepository;
     private final ListingReportMapper listingReportMapper;
     private final NotificationService notificationService;
+    private final StorageService storageService;
     private final UserSecurity userSecurity;
+    private final Clock clock;
 
     public ListingReportService(
             ListingReportRepository listingReportRepository,
@@ -53,13 +60,17 @@ public class ListingReportService {
             UserRepository userRepository,
             ListingReportMapper listingReportMapper,
             NotificationService notificationService,
-            UserSecurity userSecurity) {
+            StorageService storageService,
+            UserSecurity userSecurity,
+            Clock clock) {
         this.listingReportRepository = listingReportRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
         this.listingReportMapper = listingReportMapper;
         this.notificationService = notificationService;
+        this.storageService = storageService;
         this.userSecurity = userSecurity;
+        this.clock = clock;
     }
 
     /**
@@ -97,8 +108,23 @@ public class ListingReportService {
                 .map(this::toResponse);
     }
 
+    /** As denúncias de quem está autenticado, com o desfecho de cada uma. */
+    @Transactional(readOnly = true)
+    public Page<OwnListingReportResponse> findMine(
+            Authentication authentication, Pageable pageable) {
+
+        User reporter = userSecurity.getAuthenticatedUser(authentication);
+        String photoBaseUrl = storageService.baseUrl();
+
+        return listingReportRepository.findByReporterId(reporter.getId(), pageable)
+                .map(report -> listingReportMapper.toOwnResponse(report, photoBaseUrl));
+    }
+
     /**
-     * Decide a denúncia.
+     * Decide a denúncia e avisa quem a abriu.
+     *
+     * <p>O corretor denunciado continua sem aviso. O denunciante recebe o desfecho, mas não o
+     * nome de quem decidiu: a decisão é da plataforma, não de uma pessoa a ser cobrada.
      *
      * <p>Decisão é definitiva, como o desfecho de uma proposta: a mesma denúncia não volta para
      * a fila. Um problema que reaparece é uma denúncia nova, com data nova.
@@ -112,7 +138,11 @@ public class ListingReportService {
         ensureDecisionIsFinal(request.status());
 
         report.setStatus(request.status());
-        return toResponse(listingReportRepository.save(report));
+        report.setDecidedAt(LocalDateTime.now(clock));
+        ListingReport decided = listingReportRepository.save(report);
+        notifyReporter(decided);
+
+        return toResponse(decided);
     }
 
     /**
@@ -123,23 +153,59 @@ public class ListingReportService {
      */
     private ListingReportResponse toResponse(ListingReport report) {
         return listingReportMapper.toResponse(
-                report, listingReportRepository.countByListingId(report.getListing().getId()));
+                report,
+                listingReportRepository.countByListingId(report.getListing().getId()),
+                storageService.baseUrl());
     }
 
     private void notifyModerators(ListingReport report) {
         List<User> moderators = userRepository.findByRolesName(RoleName.ROLE_ADMIN);
-        String message = buildMessage(report);
+        NotificationContent content = buildContent(report);
 
         for (User moderator : moderators) {
-            notificationService.notify(moderator, NotificationType.LISTING_REPORTED, message);
+            notificationService.notify(moderator, content);
         }
     }
 
+    private void notifyReporter(ListingReport report) {
+        notificationService.notify(report.getReporter(), NotificationContent.of(
+                NotificationType.LISTING_REPORT_DECIDED, buildDecisionMessage(report))
+                .withListingReportId(report.getId())
+                .withListingId(report.getListing().getId())
+                .withListingTitle(report.getListing().getTitle()));
+    }
+
+    private String buildDecisionMessage(ListingReport report) {
+        String outcome = report.getStatus() == ReportStatus.REVIEWED
+                ? "foi aceita pela moderação"
+                : "foi analisada, e a moderação não encontrou problema";
+        return "Sua denúncia sobre o anúncio \"%s\" %s."
+                .formatted(report.getListing().getTitle(), outcome);
+    }
+
+    /** O denunciante vai identificado, como na fila: só o moderador recebe este aviso. */
+    private NotificationContent buildContent(ListingReport report) {
+        return NotificationContent.of(NotificationType.LISTING_REPORTED, buildMessage(report))
+                .withListingReportId(report.getId())
+                .withListingId(report.getListing().getId())
+                .withListingTitle(report.getListing().getTitle())
+                .withActorId(report.getReporter().getId())
+                .withActorName(report.getReporter().getName());
+    }
+
     private String buildMessage(ListingReport report) {
-        return """
-                Denúncia de %s sobre o anúncio "%s".
-                Veja a fila em /api/v1/reports."""
-                .formatted(report.getReason(), report.getListing().getTitle());
+        return "Denúncia sobre o anúncio \"%s\". Motivo: %s."
+                .formatted(report.getListing().getTitle(), describe(report.getReason()));
+    }
+
+    private String describe(ReportReason reason) {
+        return switch (reason) {
+            case MISLEADING_INFO -> "informação enganosa";
+            case PROHIBITED_ITEM -> "item proibido";
+            case SUSPECTED_FRAUD -> "suspeita de fraude";
+            case INAPPROPRIATE_CONTENT -> "conteúdo impróprio";
+            case OTHER -> "outro";
+        };
     }
 
     private void ensureReporterIsNotTheOwner(User reporter, Listing listing) {

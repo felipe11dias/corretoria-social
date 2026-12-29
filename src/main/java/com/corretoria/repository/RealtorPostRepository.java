@@ -21,4 +21,8 @@ public interface RealtorPostRepository extends JpaRepository<RealtorPost, Long> 
     /** Ver {@code ListingRepository.findRealtorIdById}: projeção para a checagem de posse. */
     @Query("SELECT p.realtor.id FROM RealtorPost p WHERE p.id = :postId")
     Optional<Long> findRealtorIdById(@Param("postId") Long postId);
+
+    /** O comentário pertence ao agregado da publicação, e por isso é consultado daqui. */
+    @Query("SELECT c.author.id FROM RealtorPostComment c WHERE c.id = :commentId")
+    Optional<Long> findCommentAuthorIdById(@Param("commentId") Long commentId);
 }

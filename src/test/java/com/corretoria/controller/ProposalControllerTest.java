@@ -114,9 +114,10 @@ class ProposalControllerTest {
     private static ProposalResponse aResponse(ProposalStatus status) {
         return new ProposalResponse(PROPOSAL_ID,
                 new ListingSummaryResponse(10L, ListingType.PROPERTY, ListingStatus.ACTIVE,
-                        "Apartamento na Aldeota", new BigDecimal("450000.00")),
+                        "Apartamento na Aldeota", new BigDecimal("450000.00"),
+                        null, null, null, null, null),
                 new CustomerSummaryResponse(2L, "Maria Souza"),
-                new RealtorSummaryResponse(1L, "João Silva"),
+                new RealtorSummaryResponse(1L, "João Silva", false),
                 ProposalInitiator.CUSTOMER, status, new BigDecimal("430000.00"),
                 null, List.of(), null, null);
     }
@@ -267,7 +268,7 @@ class ProposalControllerTest {
         @WithMockUser(roles = "REALTOR")
         @DisplayName("GET /proposals - autenticado - 200: uma lista com os dois papéis")
         void shouldListOwnProposals() throws Exception {
-            given(proposalService.findMine(any(), any())).willReturn(Page.empty());
+            given(proposalService.findMine(any(), any(), any())).willReturn(Page.empty());
 
             mockMvc.perform(get(PROPOSALS)).andExpect(status().isOk());
         }

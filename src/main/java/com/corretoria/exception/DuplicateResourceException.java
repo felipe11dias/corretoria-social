@@ -31,4 +31,10 @@ public class DuplicateResourceException extends RuntimeException {
         return new DuplicateResourceException(
                 "Você já tem uma denúncia em aberto para o anúncio " + listingId);
     }
+
+    /** Dois pedidos em aberto seriam duas cobranças do mesmo período. */
+    public static DuplicateResourceException pendingSubscription() {
+        return new DuplicateResourceException(
+                "Você já tem um pedido de assinatura aguardando pagamento");
+    }
 }

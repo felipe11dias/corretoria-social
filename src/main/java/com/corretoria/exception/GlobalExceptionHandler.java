@@ -123,6 +123,15 @@ public class GlobalExceptionHandler {
                 exception.getMessage(), request);
     }
 
+    /** Tem {@code type} próprio porque a saída é outra: pedir um link novo, não corrigir o campo. */
+    @ExceptionHandler(InvalidPasswordResetTokenException.class)
+    public ProblemDetail handleInvalidPasswordResetToken(
+            InvalidPasswordResetTokenException exception, HttpServletRequest request) {
+
+        return build(HttpStatus.BAD_REQUEST, ProblemType.INVALID_PASSWORD_RESET_TOKEN,
+                exception.getMessage(), request);
+    }
+
     /**
      * Credenciais inválidas.
      *

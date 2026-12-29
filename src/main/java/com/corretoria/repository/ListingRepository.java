@@ -7,6 +7,7 @@ import com.corretoria.enums.OperationType;
 import com.corretoria.enums.PropertyType;
 import com.corretoria.enums.VehicleType;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,6 +32,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
      */
     @Query("SELECT l.realtor.id FROM Listing l WHERE l.id = :id")
     Optional<Long> findRealtorIdById(@Param("id") Long id);
+
+    long countByRealtorIdAndStatus(Long realtorId, ListingStatus status);
 
     /**
      * Busca do catálogo: filtros comuns, filtros do tipo e recorte por raio.
@@ -61,6 +64,10 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
      * tipo inferível, o Hibernate o liga como {@code bytea}, e o banco recusa
      * {@code lower(bytea)} já na preparação da instrução — mesmo quando o filtro nem seria
      * usado. Na comparação direta com a coluna o tipo é inferido, e o nulo passa.
+     *
+     * <p>{@code highlightedAt} é a exceção que exige {@code cast}: data nula em
+     * {@code :parametro IS NULL} também fica sem tipo, e o banco recusa a busca inteira, com ou
+     * sem o filtro.
      */
     @Query("""
             SELECT l FROM Listing l
@@ -77,11 +84,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
               AND (:maxPrice IS NULL OR l.price <= :maxPrice)
               AND (:propertyType IS NULL OR p.propertyType = :propertyType)
               AND (:minBedrooms IS NULL OR p.bedrooms >= :minBedrooms)
+              AND (:minBathrooms IS NULL OR p.bathrooms >= :minBathrooms)
               AND (:minTotalArea IS NULL OR p.totalArea >= :minTotalArea)
               AND (:vehicleType IS NULL OR v.vehicleType = :vehicleType)
               AND (:brand IS NULL OR lower(v.brand) = :brand)
               AND (:maxMileageKm IS NULL OR v.mileageKm <= :maxMileageKm)
               AND (:minManufactureYear IS NULL OR v.manufactureYear >= :minManufactureYear)
+              AND (cast(:highlightedAt as LocalDateTime) IS NULL OR l.realtor.highlightedUntil > :highlightedAt)
               AND (:radiusKm IS NULL OR (
                     l.latitude BETWEEN :latitude - (:radiusKm / 111.0)
                                    AND :latitude + (:radiusKm / 111.0)
@@ -104,11 +113,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             @Param("maxPrice") BigDecimal maxPrice,
             @Param("propertyType") PropertyType propertyType,
             @Param("minBedrooms") Integer minBedrooms,
+            @Param("minBathrooms") Integer minBathrooms,
             @Param("minTotalArea") BigDecimal minTotalArea,
             @Param("vehicleType") VehicleType vehicleType,
             @Param("brand") String brand,
             @Param("maxMileageKm") Integer maxMileageKm,
             @Param("minManufactureYear") Integer minManufactureYear,
+            @Param("highlightedAt") LocalDateTime highlightedAt,
             @Param("latitude") BigDecimal latitude,
             @Param("longitude") BigDecimal longitude,
             @Param("radiusKm") Integer radiusKm,

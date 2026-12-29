@@ -47,6 +47,9 @@ class ListingFavoriteServiceTest {
     @Mock
     private UserSecurity userSecurity;
 
+    @Mock
+    private StorageService storageService;
+
     @InjectMocks
     private ListingFavoriteService listingFavoriteService;
 

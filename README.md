@@ -22,6 +22,8 @@ A **Fase 2** está em execução e constrói o domínio sobre essa fundação:
   acompanhar corretor e mural com comentários e curtidas.
 - **Cluster E — moderação:** denúncia de anúncio aberta a qualquer usuário autenticado e fila
   de decisão exclusiva do administrador — o contrapeso da publicação imediata.
+- **Apoio e assinaturas:** doações com ranking público de apoiadores e destaque pago para o
+  corretor. A plataforma registra e confere, mas **não processa pagamento**.
 
 > Relatório técnico da Fase 1 (decisões, justificativas e histórico de cada etapa):
 > [`relatorio-corretoria-v1_0.md`](docs/relatorios/relatorio-corretoria-v1_0.md).
@@ -49,7 +51,8 @@ Um mesmo usuário pode acumular papéis — eles vivem em tabela associativa, n�
 | Operação | `ROLE_REALTOR` | `ROLE_CUSTOMER` | `ROLE_ADMIN` |
 |----------|:--------------:|:---------------:|:------------:|
 | Autocadastro público | ✅ | ✅ | ❌ |
-| Autenticar | ✅ | ✅ | ✅ |
+| Autenticar, com login ou e-mail | ✅ | ✅ | ✅ |
+| Recuperar a senha por e-mail (sem token) | ✅ | ✅ | ✅ |
 | Consultar/atualizar **o próprio** cadastro | ✅ | ✅ | ✅ |
 | Trocar a própria senha | ✅ | ✅ | ✅ |
 | Excluir o próprio cadastro | ✅ | ✅ | ✅ |
@@ -71,10 +74,18 @@ Um mesmo usuário pode acumular papéis — eles vivem em tabela associativa, n�
 | Favoritar anúncio / acompanhar corretor | ❌ | ✅ | ❌ |
 | Avaliar corretor (após negociar) | ❌ | ✅ | ❌ |
 | Publicar no **próprio** mural | ✅ | ❌ | ❌ |
+| Editar a própria publicação | ✅ | — | ❌ |
+| Excluir publicação | ✅ (a própria) | — | ✅ (qualquer) |
+| Excluir comentário | ✅ (o seu e os do próprio mural) | ✅ (o seu) | ✅ (qualquer) |
 | Comentar / curtir publicação | ✅ | ✅ | ✅ |
 | Ler mural e reputação (também sem token) | ✅ | ✅ | ✅ |
 | Denunciar anúncio | ✅ | ✅ | ✅ |
+| Acompanhar as próprias denúncias | ✅ | ✅ | ✅ |
 | Ver a fila de moderação e decidir denúncia | ❌ | ❌ | ✅ |
+| Doar e cancelar a própria doação pendente | ✅ | ✅ | ✅ |
+| Pedir destaque e desistir do pedido pendente | ✅ | ❌ | ❌ |
+| Confirmar pagamento de doação ou assinatura | ❌ | ❌ | ✅ |
+| Ver apoiadores e o plano (também sem token) | ✅ | ✅ | ✅ |
 
 ---
 
@@ -184,6 +195,11 @@ Todas têm valor padrão; veja [`.env.example`](.env.example).
 | `MAIL_FROM` | `nao-responda@corretoria.app` | Remetente das notificações |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | vazios | Credenciais do SMTP real |
 | `MAIL_SMTP_AUTH` / `MAIL_SMTP_STARTTLS` | `false` | Autenticação e TLS do SMTP real |
+| `PASSWORD_RESET_URL` | `http://localhost:5173/redefinir-senha` | Página do frontend que recebe o token de redefinição |
+| `PASSWORD_RESET_EXPIRATION` | `30` | Validade do link, em minutos |
+| `PAYMENT_PIX_KEY` / `PAYMENT_RECEIVER_NAME` | vazios | Quem recebe doações e assinaturas; vazios, o pedido sai sem instrução de Pix |
+| `SUBSCRIPTION_PRICE` | `49.90` *(exemplo)* | Preço do período de destaque, em reais |
+| `SUBSCRIPTION_PERIOD` | `30` *(exemplo)* | Dias de destaque por pagamento |
 
 São **dois endereços de propósito**: dentro do compose a aplicação fala com o storage pelo nome
 do serviço (`storage`), enquanto o link devolvido na API é aberto pelo navegador, fora dessa
@@ -229,13 +245,24 @@ real.**
 
 | Método | Rota | Descrição | Sucesso | Autorização |
 |--------|------|-----------|---------|-------------|
-| `POST` | `/api/v1/auth/login` | Valida credenciais e emite o token | `200` | Pública |
+| `POST` | `/api/v1/auth/login` | Valida credenciais (login **ou** e-mail) e emite o token | `200` | Pública |
+| `POST` | `/api/v1/auth/password-recovery` | Envia o link de redefinição por e-mail | `202` | Pública |
+| `POST` | `/api/v1/auth/password-reset` | Define a senha nova com o token do link | `204` | Pública |
+
+O campo `login` aceita os dois: com `@` é e-mail, sem `@` é login. Por isso o cadastro recusa
+`@` no login.
+
+A recuperação responde `202` **exista ou não a conta**, para não revelar quem está cadastrado. O
+banco guarda só o resumo SHA-256 do token; um pedido novo invalida os anteriores, e cada token
+funciona uma vez. Tokens de acesso já emitidos continuam válidos até vencer, e não há limite de
+pedidos por minuto: em produção, isso cabe ao gateway.
 
 ### Usuários
 
 | Método | Rota | Descrição | Sucesso | Autorização |
 |--------|------|-----------|---------|-------------|
 | `POST` | `/api/v1/users` | Autocadastro de corretor ou cliente | `201` + `Location` | Pública |
+| `GET` | `/api/v1/users/me` | Consulta quem está autenticado | `200` | Autenticado |
 | `GET` | `/api/v1/users/{id}` | Consulta por id | `200` | Dono ou `ROLE_ADMIN` |
 | `GET` | `/api/v1/users` | Lista paginada | `200` | `ROLE_ADMIN` |
 | `GET` | `/api/v1/users?name=...` | Busca paginada por nome | `200` | `ROLE_ADMIN` |
@@ -260,6 +287,7 @@ papéis são concessão do administrador.
 | `PUT` | `/api/v1/listings/{id}` | Atualiza conteúdo e detalhamento | `200` | Dono ou `ROLE_ADMIN` |
 | `PATCH` | `/api/v1/listings/{id}/status` | Muda a situação | `200` | Dono ou `ROLE_ADMIN` |
 | `POST` | `/api/v1/listings/{id}/photos` | Envia uma foto (`multipart`, parte `photo`) | `201` | Dono ou `ROLE_ADMIN` |
+| `PATCH` | `/api/v1/listings/{id}/photos/{photoId}/cover` | Escolhe a capa | `200` | Dono ou `ROLE_ADMIN` |
 | `DELETE` | `/api/v1/listings/{id}/photos/{photoId}` | Remove uma foto | `204` | Dono ou `ROLE_ADMIN` |
 
 Um anúncio é de **imóvel** (`type=PROPERTY`, com o objeto `property`) **ou** de **automóvel**
@@ -274,9 +302,10 @@ O **corretor dono nunca vem no corpo** da requisição: é resolvido a partir do
 | Grupo | Parâmetros |
 |-------|------------|
 | Comuns | `type`, `operationType`, `status`, `realtorId`, `city`, `state`, `neighborhood`, `minPrice`, `maxPrice` |
-| Imóvel | `propertyType`, `minBedrooms`, `minTotalArea` |
+| Imóvel | `propertyType`, `minBedrooms`, `minBathrooms`, `minTotalArea` |
 | Automóvel | `vehicleType`, `brand`, `maxMileageKm`, `minManufactureYear` |
 | Raio | `latitude`, `longitude`, `radiusKm` (os três juntos) |
+| Destaque pago | `highlighted=true` devolve só anúncios de corretor assinante |
 
 ```bash
 # Apartamentos de até R$ 500 mil em Fortaleza, num raio de 5 km da Aldeota
@@ -328,10 +357,52 @@ Fortaleza" é uma procura legítima. `active: false` pausa o alerta sem apagar o
 |--------|------|-----------|---------|-------------|
 | `GET` | `/api/v1/notifications` | Lista as próprias notificações | `200` | Autenticado |
 | `PATCH` | `/api/v1/notifications/{id}/read` | Marca como lida | `200` | **Só o destinatário** |
+| `PATCH` | `/api/v1/notifications/read` | Marca todas as próprias como lidas | `204` | Autenticado |
 
 Notificação é correspondência: **não há escopo administrativo** — nem o administrador lê ou
 marca a notificação alheia. A resposta da listagem traz o cabeçalho
 `X-Corretoria-Unread-Count` com o total pendente.
+
+Além da mensagem pronta, cada notificação traz em campos próprios o recurso relacionado e os
+dados que a mensagem cita. Quais vêm preenchidos depende do `type`:
+
+| `type` | Link | Dados |
+|--------|------|-------|
+| `SEARCH_MATCH` | `listingId` | `listingTitle`, `savedSearchTitle`, `amount` (preço do anúncio) |
+| `NEW_PROPOSAL`, `PROPOSAL_STATUS_CHANGED`, `NEW_PROPOSAL_MESSAGE` | `proposalId`, `listingId`, `actorId` | `listingTitle`, `amount` (valor da proposta), `proposalStatus`, `actorName` |
+| `NEW_REVIEW` | `reviewId`, `actorId` | `actorName` |
+| `NEW_FOLLOWER` | `actorId` | `actorName` |
+| `LISTING_REPORTED` | `listingReportId`, `listingId`, `actorId` | `listingTitle`, `actorName` (denunciante) |
+| `LISTING_REPORT_DECIDED` | `listingReportId`, `listingId` | `listingTitle` (não diz quem decidiu) |
+| `DONATION_CONFIRMED`, `SUBSCRIPTION_ACTIVATED` | — | `amount` (valor pago) |
+
+```json
+{
+  "id": 42,
+  "type": "NEW_PROPOSAL",
+  "message": "Nova proposta de R$ 134.000,00 sobre o anúncio \"Apartamento na Aldeota\".",
+  "read": false,
+  "createdAt": "2026-12-28T10:15:00",
+  "listingId": 10,
+  "proposalId": 12,
+  "reviewId": null,
+  "listingReportId": null,
+  "actorId": 3,
+  "actorName": "Maria Cliente",
+  "listingTitle": "Apartamento na Aldeota",
+  "savedSearchTitle": null,
+  "amount": 134000.00,
+  "proposalStatus": "PENDING"
+}
+```
+
+- Título, valor, situação e nomes são **os do momento do aviso**, como a mensagem: não mudam se
+  o anúncio ou a proposta mudar.
+- Os ids ficam nulos quando o recurso é excluído. O aviso permanece, só deixa de ter link.
+- Anúncio pausado, concluído ou removido **mantém** o `listingId`, mas a consulta responde `404`
+  a quem não é o dono nem administrador.
+- Campo que não se aplica ao tipo vem nulo. Nas notificações anteriores à migration `V11` todos
+  vêm nulos, e a mensagem mantém o texto antigo.
 
 O aviso in-app é a **fonte de verdade**; o e-mail é entrega adicional, de melhor esforço: um
 SMTP fora do ar vira `warn` no log e não faz o usuário perder o registro.
@@ -346,7 +417,7 @@ salvas. Em desenvolvimento, o e-mail resultante aparece em `http://localhost:802
 | Método | Rota | Descrição | Sucesso | Autorização |
 |--------|------|-----------|---------|-------------|
 | `POST` | `/api/v1/proposals` | Abre uma negociação | `201` + `Location` | Autenticado |
-| `GET` | `/api/v1/proposals` | Lista as próprias negociações | `200` | Autenticado |
+| `GET` | `/api/v1/proposals` | Lista as próprias negociações; `status` filtra a situação | `200` | Autenticado |
 | `GET` | `/api/v1/proposals/{id}` | Abre a negociação com o thread | `200` | **Só participantes** |
 | `PATCH` | `/api/v1/proposals/{id}/status` | Aceita, recusa ou retira | `200` | **Só participantes** |
 | `POST` | `/api/v1/proposals/{id}/messages` | Escreve no thread | `201` | **Só participantes** |
@@ -361,7 +432,8 @@ autenticado:
   autoriza a abordagem.
 
 Deduzir em vez de perguntar elimina a possibilidade de alguém se declarar do lado errado da
-mesa. Só anúncio `ACTIVE` aceita proposta, e ninguém negocia consigo mesmo — a checagem importa
+mesa. O valor precisa ficar **abaixo do dobro do preço pedido**, nas duas direções. Só anúncio
+`ACTIVE` aceita proposta, e ninguém negocia consigo mesmo — a checagem importa
 porque um mesmo usuário pode acumular os dois papéis.
 
 **Quem decide o quê:** aceitar e recusar são da **contraparte**; retirar é de **quem propôs**.
@@ -379,15 +451,20 @@ Cada passo notifica o outro lado (`NEW_PROPOSAL`, `PROPOSAL_STATUS_CHANGED`,
 
 | Método | Rota | Descrição | Sucesso | Autorização |
 |--------|------|-----------|---------|-------------|
+| `GET` | `/api/v1/realtors/{id}` | Perfil público do corretor, sem dado de contato | `200` | **Pública** |
 | `PUT` | `/api/v1/realtors/{id}/reviews` | Avalia o corretor | `200` | `ROLE_CUSTOMER` que negociou |
 | `GET` | `/api/v1/realtors/{id}/reviews` | Lista as avaliações | `200` | **Pública** |
+| `GET` | `/api/v1/realtors/{id}/reviews/mine` | Diz se posso avaliar e devolve a minha avaliação | `200` | Autenticado |
 | `PUT` / `DELETE` | `/api/v1/listings/{id}/favorite` | Marca / desmarca favorito | `200` / `204` | `ROLE_CUSTOMER` |
 | `GET` | `/api/v1/favorites` | Lista os próprios favoritos | `200` | `ROLE_CUSTOMER` |
 | `PUT` / `DELETE` | `/api/v1/realtors/{id}/follow` | Passa / deixa de acompanhar | `200` / `204` | `ROLE_CUSTOMER` |
 | `GET` | `/api/v1/follows` | Lista os corretores que acompanha | `200` | `ROLE_CUSTOMER` |
 | `POST` | `/api/v1/realtors/{id}/posts` | Publica no próprio mural | `201` | Dono do mural |
 | `GET` | `/api/v1/realtors/{id}/posts` | Lista o mural | `200` | **Pública** |
+| `PUT` | `/api/v1/posts/{id}` | Edita a publicação | `200` | Dono do mural |
+| `DELETE` | `/api/v1/posts/{id}` | Exclui a publicação | `204` | Dono do mural ou `ROLE_ADMIN` |
 | `POST` | `/api/v1/posts/{id}/comments` | Comenta uma publicação | `201` | Autenticado |
+| `DELETE` | `/api/v1/posts/{id}/comments/{commentId}` | Exclui um comentário | `204` | Autor, dono do mural ou `ROLE_ADMIN` |
 | `PUT` / `DELETE` | `/api/v1/posts/{id}/like` | Curte / descurte | `200` | Autenticado |
 
 **A avaliação é *gated* por interação real:** só avalia quem já negociou com aquele corretor —
@@ -417,6 +494,7 @@ de uma proposta.
 |--------|------|-----------|---------|-------------|
 | `POST` | `/api/v1/listings/{id}/reports` | Denuncia um anúncio | `201` | Autenticado |
 | `GET` | `/api/v1/reports` | Fila de moderação | `200` | `ROLE_ADMIN` |
+| `GET` | `/api/v1/reports/mine` | Acompanha as próprias denúncias | `200` | Autenticado |
 | `PATCH` | `/api/v1/reports/{id}/status` | Decide a denúncia | `200` | `ROLE_ADMIN` |
 
 A denúncia é **o contrapeso da publicação imediata**: a plataforma confia no corretor para
@@ -425,8 +503,8 @@ segundo, a confiança do primeiro ficaria sem resposta.
 
 A assimetria é deliberada: **abrir** é de qualquer usuário autenticado, porque o contrapeso só
 funciona se denunciar for fácil; **ver a fila e decidir** é exclusivo de `ROLE_ADMIN`, porque
-decisão de moderação não é opinião de usuário. Nem o denunciante acompanha a própria denúncia —
-a fila é ferramenta de trabalho do moderador.
+decisão de moderação não é opinião de usuário. O denunciante acompanha a própria denúncia e é
+avisado do desfecho, sem saber quem decidiu nem quantas outras o anúncio acumula.
 
 | Regra | Resposta |
 |-------|---------|
@@ -450,6 +528,40 @@ continua sendo uma ação explícita sobre ele, para que um clique na fila não 
 alguém por engano. Quem é avisado da denúncia nova são os **moderadores**, não o corretor
 denunciado — contar a ele antes da análise daria a quem agiu de má-fé o tempo de apagar o
 rastro.
+### Apoio
+
+| Método | Rota | Descrição | Sucesso | Autorização |
+|--------|------|-----------|---------|-------------|
+| `POST` | `/api/v1/donations` | Registra uma doação | `201` | Autenticado |
+| `GET` | `/api/v1/donations/mine` | Lista as próprias doações | `200` | Autenticado |
+| `GET` | `/api/v1/donations` | Fila a conferir (`status`, padrão `PENDING`) | `200` | `ROLE_ADMIN` |
+| `PATCH` | `/api/v1/donations/{id}/status` | Confirma ou cancela | `200` | `ROLE_ADMIN`; o doador só cancela |
+| `GET` | `/api/v1/supporters` | Ranking de apoiadores | `200` | **Pública** |
+| `GET` | `/api/v1/supporters/summary` | Total recebido e número de pessoas | `200` | **Pública** |
+
+**A API não movimenta dinheiro.** A doação nasce `PENDING` e traz em `paymentInstruction` a chave
+Pix e a referência a informar; só conta depois que o administrador confere o recebimento.
+
+No ranking entram apenas doações confirmadas de quem marcou `publiclyVisible`. `period` aceita
+`MONTH` (padrão), `YEAR` e `ALL`, e a ordem é sempre a do total. O resumo soma também quem
+preferiu não aparecer. Excluir a conta tira a pessoa do ranking, mas o valor continua no total.
+
+### Assinaturas
+
+| Método | Rota | Descrição | Sucesso | Autorização |
+|--------|------|-----------|---------|-------------|
+| `GET` | `/api/v1/subscriptions/plan` | Preço e duração do destaque | `200` | **Pública** |
+| `POST` | `/api/v1/subscriptions` | Pede um período de destaque | `201` | `ROLE_REALTOR` |
+| `GET` | `/api/v1/subscriptions/mine` | Lista as próprias assinaturas | `200` | `ROLE_REALTOR` |
+| `GET` | `/api/v1/subscriptions` | Fila a conferir (`status`, padrão `PENDING`) | `200` | `ROLE_ADMIN` |
+| `PATCH` | `/api/v1/subscriptions/{id}/status` | Ativa ou cancela | `200` | `ROLE_ADMIN`; o corretor só desiste do pendente |
+
+A assinatura é pré-paga e não se renova sozinha. Renovar antes do fim não desperdiça dias: o novo
+período começa quando o atual termina. Há um pedido pendente por corretor (`409` no segundo).
+
+**O destaque é visual e identificado.** `highlighted` vem em todo resumo de corretor, e o filtro
+`highlighted=true` alimenta uma faixa própria. A ordem da busca não muda para quem paga.
+
 ### Erros
 
 Todas as respostas de erro seguem **ProblemDetail (RFC 7807)**:
@@ -476,6 +588,7 @@ O campo **`type`** é o que distingue erros que compartilham o mesmo status — 
 | `/problems/invalid-saved-search` | 400 | Idem, na busca salva (critérios fora do tipo, raio sem coordenada, faixa de preço invertida) |
 | `/problems/invalid-proposal` | 400 | Idem, na negociação (anúncio fora do ar, proposta já decidida, origem incoerente com a direção) |
 | `/problems/invalid-password` | 400 | Senha atual incorreta ou confirmação divergente |
+| `/problems/invalid-password-reset-token` | 400 | Link de redefinição inválido, vencido ou já usado — a saída é pedir outro |
 | `/problems/authentication-failed` | 401 | Credenciais inválidas |
 | `/problems/missing-token` | 401 | Token ausente, expirado ou inválido |
 | `/problems/forbidden-operation` | 403 | Operação proibida em si (ex.: autocadastro pedindo `ROLE_ADMIN`) |
@@ -504,8 +617,9 @@ catálogo de anúncios são públicos.
 ## Coleção Postman
 
 [`postman/Corretoria.postman_collection.json`](postman/Corretoria.postman_collection.json)
-(formato v2.1), com 91 requisições em oito pastas: **Autenticação**, **Usuários**,
-**Anúncios**, **Buscas salvas**, **Notificações**, **Propostas**, **Social** e **Moderação**.
+(formato v2.1), com 119 requisições em nove pastas: **Autenticação**, **Usuários**,
+**Anúncios**, **Buscas salvas**, **Notificações**, **Propostas**, **Social**, **Moderação** e
+**Apoio e assinaturas**.
 
 **Como usar:** importe no Postman e execute **de cima para baixo**, ou rode a coleção inteira
 no *Runner*. Os scripts de teste populam `{{adminToken}}`, `{{realtorToken}}`,
@@ -566,7 +680,7 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 ./mvnw test
 ```
 
-299 testes. A suíte cobre:
+376 testes. A suíte cobre:
 
 | Frente | O que garante |
 |--------|---------------|
@@ -577,7 +691,7 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 | `ListingControllerTest` | fronteira exata do catálogo público: ler é livre, escrever exige token, papel e posse |
 | `SavedSearchServiceTest` | só cliente procura, critérios coerentes com o tipo, dependente criado/atualizado/removido |
 | `ListingMatchingServiceTest` | notifica cada dono de busca compatível e para quando o anúncio já não existe |
-| `NotificationServiceTest` | aviso in-app sobrevive à falha de SMTP |
+| `NotificationServiceTest` | aviso in-app sobrevive à falha de SMTP, recurso relacionado gravado e notificação antiga ainda válida |
 | `SavedSearchControllerTest`, `NotificationControllerTest` | nada na busca salva é público; notificação não tem supervisor |
 | `ProposalServiceTest` | as duas direções de iniciação, invariantes da negociação e quem pode cada desfecho |
 | `ProposalControllerTest` | thread fechado aos dois participantes, sem escopo administrativo |
@@ -587,9 +701,13 @@ curl -H "Authorization: Bearer $TOKEN" -F "photo=@fachada.jpg" \
 | `RealtorPostControllerTest` | as três fronteiras do mural: ler é público, publicar é do dono, interagir é de qualquer autenticado |
 | `ListingReportServiceTest` | abrir é fácil e decidir é restrito: dono barrado, segunda denúncia em aberto barrada, decisão definitiva |
 | `ListingReportControllerTest` | a assimetria da moderação: qualquer autenticado denuncia, só o administrador vê a fila e decide |
+| `DonationServiceTest`, `SupporterServiceTest`, `DonationControllerTest` | doador não confirma a própria doação, ranking só do que foi conferido, colocação entre páginas |
+| `RealtorSubscriptionServiceTest`, `RealtorSubscriptionControllerTest` | corretor não ativa o próprio destaque, renovação encadeada, fim do destaque |
+| `PasswordRecoveryServiceTest`, `AuthControllerTest` | resposta igual com e sem conta, token guardado como resumo e usado uma vez |
+| `RealtorProfileServiceTest` | perfil público só de corretor |
 | `GlobalExceptionHandlerTest` | pares status/`type` do contrato de erro |
 | `JwtServiceTest`, `UserSecurityTest`, `ListingSecurityTest`, `AuthenticationServiceTest` | token e autorização por posse |
-| `EmailTest`, `ZipCodeTest`, `PhotoContentTest`, `TextUtilsTest`, `ObjectUtilsTest` | invariantes e normalização |
+| `EmailTest`, `ZipCodeTest`, `PhotoContentTest`, `NotificationContentTest`, `TextUtilsTest`, `ObjectUtilsTest`, `MoneyUtilsTest`, `TokenUtilsTest` | invariantes e normalização |
 
 > **Confira a contagem, não só o `BUILD SUCCESS`.** O Surefire 3.5.3 descarta silenciosamente
 > os testes da engine do ArchUnit — o build fica verde com `Tests run: 0` e nenhuma regra de
@@ -631,9 +749,9 @@ corretoria/
 │   ├── repository/          # Spring Data JPA
 │   ├── security/            # JWT e um bean de posse por agregado (UserSecurity, ListingSecurity, SavedSearchSecurity, NotificationSecurity, ProposalSecurity, RealtorPostSecurity)
 │   ├── service/             # regras de negócio + portas de infraestrutura (StorageService, MailService)
-│   ├── util/                # TextUtils, ObjectUtils
-│   └── vo/                  # shared (Email, ZipCode, PhotoContent) e v1 (request/response)
-├── src/main/resources/db/migration/   # V1 a V10 (Flyway)
+│   ├── util/                # TextUtils, ObjectUtils, MoneyUtils
+│   └── vo/                  # shared (Email, ZipCode, PhotoContent, NotificationContent) e v1 (request/response)
+├── src/main/resources/db/migration/   # V1 a V15 (Flyway)
 └── src/test/java/com/corretoria/
 ```
 
