@@ -12,10 +12,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -51,9 +53,13 @@ public class DonationController {
             "hasRole('ADMIN') or @donationSecurity.isDonor(#id, authentication)";
 
     private final DonationService donationService;
+    private final PagedResourcesAssembler<DonationResponse> pagedResourcesAssembler;
 
-    public DonationController(DonationService donationService) {
+    public DonationController(
+            DonationService donationService,
+            PagedResourcesAssembler<DonationResponse> pagedResourcesAssembler) {
         this.donationService = donationService;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @PostMapping
@@ -86,11 +92,12 @@ public class DonationController {
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content)
     })
-    public Page<DonationResponse> findMine(
+    public PagedModel<EntityModel<DonationResponse>> findMine(
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication) {
 
-        return donationService.findMine(authentication, pageable);
+        return pagedResourcesAssembler.toModel(
+                donationService.findMine(authentication, pageable));
     }
 
     @GetMapping
@@ -107,12 +114,13 @@ public class DonationController {
             @ApiResponse(responseCode = "403", description = "Usuário sem `ROLE_ADMIN`",
                     content = @Content)
     })
-    public Page<DonationResponse> findQueue(
+    public PagedModel<EntityModel<DonationResponse>> findQueue(
             @ModelAttribute DonationSearchRequest request,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.ASC)
             Pageable pageable) {
 
-        return donationService.findQueue(request, pageable);
+        return pagedResourcesAssembler.toModel(
+                donationService.findQueue(request, pageable));
     }
 
     @PatchMapping("/{id}/status")

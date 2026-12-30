@@ -1,0 +1,709 @@
+Assinaturas: destaque do corretor
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+AS01 | Plano público
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions/plan
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "price": 49.9,
+  "periodInDays": 30
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS02 | Corretor pede destaque
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/subscriptions
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "price": 49.9,
+  "periodInDays": 30,
+  "status": "PENDING",
+  "startsAt": null,
+  "endsAt": null,
+  "paymentInstruction": {
+    "pixKey": null,
+    "receiverName": null,
+    "reference": "PLANO-1"
+  },
+  "createdAt": "2026-12-29T23:02:18.437943602"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS03 | Cliente não assina
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/subscriptions
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/subscriptions",
+  "timestamp": "2026-12-29T23:02:18.463188736Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS04 | Segundo pedido pendente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/subscriptions
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 409 (esperado: 409)
+
+{
+  "type": "https://api.corretoria.app/problems/duplicate-resource",
+  "title": "Conflito de dados",
+  "status": 409,
+  "detail": "Você já tem um pedido de assinatura aguardando pagamento",
+  "instance": "/api/v1/subscriptions",
+  "timestamp": "2026-12-29T23:02:18.488518141Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS05 | Lista as próprias
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions/mine
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "realtorSubscriptionResponseList": [
+      {
+        "id": 1,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "price": 49.9,
+        "periodInDays": 30,
+        "status": "PENDING",
+        "startsAt": null,
+        "endsAt": null,
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "PLANO-1"
+        },
+        "createdAt": "2026-12-29T23:02:18.437944"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/subscriptions/mine?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS06 | Cliente não tem assinaturas
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions/mine
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/subscriptions/mine",
+  "timestamp": "2026-12-29T23:02:18.526285138Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS07 | Administrador vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "realtorSubscriptionResponseList": [
+      {
+        "id": 1,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "price": 49.9,
+        "periodInDays": 30,
+        "status": "PENDING",
+        "startsAt": null,
+        "endsAt": null,
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "PLANO-1"
+        },
+        "createdAt": "2026-12-29T23:02:18.437944"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/subscriptions?page=0&size=10&sort=createdAt,asc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS08 | Corretor não vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/subscriptions",
+  "timestamp": "2026-12-29T23:02:18.561719195Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS09 | Corretor tenta ativar o próprio destaque
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/subscriptions/1/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {"status": "ACTIVE"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "A confirmação do pagamento é do administrador; você pode cancelar o pedido",
+  "instance": "/api/v1/subscriptions/1/status",
+  "timestamp": "2026-12-29T23:02:18.590802314Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS10 | Assinatura de outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/subscriptions/1/status
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"status": "CANCELED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/subscriptions/1/status",
+  "timestamp": "2026-12-29T23:02:18.611386107Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS11 | Efeito: sem pagamento não há destaque
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?highlighted=true
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?highlighted=true&page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS12 | Administrador ativa
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/subscriptions/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "ACTIVE"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": true
+  },
+  "price": 49.9,
+  "periodInDays": 30,
+  "status": "ACTIVE",
+  "startsAt": "2026-12-29T23:02:18.658906447",
+  "endsAt": "2027-01-28T23:02:18.658906447",
+  "paymentInstruction": null,
+  "createdAt": "2026-12-29T23:02:18.437944"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS13 | Efeito: anúncios do corretor em destaque
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?highlighted=true
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingResponseList": [
+      {
+        "id": 3,
+        "type": "PROPERTY",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Apartamento compatível",
+        "description": "Três quartos, nascente.",
+        "price": 500000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": true
+        },
+        "property": {
+          "propertyType": "APARTMENT",
+          "totalArea": 98.5,
+          "bedrooms": 3,
+          "bathrooms": 2,
+          "garageSpots": null,
+          "condominiumFee": null,
+          "iptu": null,
+          "amenities": []
+        },
+        "vehicle": null,
+        "photos": [],
+        "publishedAt": "2026-12-29T23:02:13.45596",
+        "lastUpdatedAt": "2026-12-29T23:02:13.45596",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/3"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      },
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Apartamento reformado",
+        "description": "Três quartos, nascente.",
+        "price": 440000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": true
+        },
+        "property": {
+          "propertyType": "APARTMENT",
+          "totalArea": 98.5,
+          "bedrooms": 3,
+          "bathrooms": 2,
+          "garageSpots": null,
+          "condominiumFee": null,
+          "iptu": null,
+          "amenities": []
+        },
+        "vehicle": null,
+        "photos": [
+          {
+            "id": 1,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0eaca703-d64d-4a48-aae9-2bfba37ee93d.png",
+            "position": 1,
+            "cover": true
+          },
+          {
+            "id": 3,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/ad6bfe9b-dc59-4ae9-94e6-1c63c2e24567.png",
+            "position": 2,
+            "cover": false
+          },
+          {
+            "id": 4,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0a6d5213-82d8-4be3-8481-fb5fdb0da034.png",
+            "position": 3,
+            "cover": false
+          },
+          {
+            "id": 5,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/3ec5f297-f470-437a-8b15-7fa09b4c5da5.png",
+            "position": 4,
+            "cover": false
+          },
+          {
+            "id": 6,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/52c000de-ca31-4f32-9c61-6b640a79c5c3.png",
+            "position": 5,
+            "cover": false
+          },
+          {
+            "id": 7,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b3980dd0-67c1-4591-b8b5-e37b8d0baf1e.png",
+            "position": 6,
+            "cover": false
+          },
+          {
+            "id": 8,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/6cdf89b9-74e8-478d-8d03-697e401f5cfd.png",
+            "position": 7,
+            "cover": false
+          },
+          {
+            "id": 9,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/a5692ba9-f3f6-4ebf-ab1e-fa20fb7bc7ee.png",
+            "position": 8,
+            "cover": false
+          },
+          {
+            "id": 10,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/03a0445b-fc7f-4af4-bf59-7a5709902a61.png",
+            "position": 9,
+            "cover": false
+          },
+          {
+            "id": 11,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b26951b1-5fd4-41fa-8399-4612f24a30cd.png",
+            "position": 10,
+            "cover": false
+          },
+          {
+            "id": 12,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/665b1753-ce91-46dd-9af3-16f7db391400.png",
+            "position": 11,
+            "cover": false
+          },
+          {
+            "id": 13,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/e0e21019-c2cb-4d2c-8307-42987db5a277.png",
+            "position": 12,
+            "cover": false
+          },
+          {
+            "id": 14,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/50ce43f6-ad44-4f75-907d-0cb5cb5ee722.png",
+            "position": 13,
+            "cover": false
+          },
+          {
+            "id": 15,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/a26c78d9-45e1-4190-8c1f-d8e6c23d87b5.png",
+            "position": 14,
+            "cover": false
+          },
+          {
+            "id": 16,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/7737547e-17d7-4b0e-afc3-588ef448a6c4.png",
+            "position": 15,
+            "cover": false
+          },
+          {
+            "id": 17,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/317324fe-2457-4c5e-9b37-e1666a90bc89.png",
+            "position": 16,
+            "cover": false
+          },
+          {
+            "id": 18,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/10a34acf-5209-4f35-86df-1cb039877d7c.png",
+            "position": 17,
+            "cover": false
+          },
+          {
+            "id": 19,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b5120cd8-1ea5-4937-8570-07f35aa70b01.png",
+            "position": 18,
+            "cover": false
+          },
+          {
+            "id": 20,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/e2d1b4c9-f236-426b-a2ce-0b01943092a2.png",
+            "position": 19,
+            "cover": false
+          },
+          {
+            "id": 21,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/2dcce882-c94c-4930-87f2-2d7c9fce61c6.png",
+            "position": 20,
+            "cover": false
+          }
+        ],
+        "publishedAt": "2026-12-29T23:02:09.21616",
+        "lastUpdatedAt": "2026-12-29T23:02:09.915523",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/1"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?highlighted=true&page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AS14 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/subscriptions/999999/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "ACTIVE"}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Assinatura não encontrada: 999999",
+  "instance": "/api/v1/subscriptions/999999/status",
+  "timestamp": "2026-12-29T23:02:18.728487256Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS15 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/subscriptions
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/subscriptions",
+  "timestamp": "2026-12-29T23:02:18.734615043Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS16 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/subscriptions",
+  "timestamp": "2026-12-29T23:02:18.741463499Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS17 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/subscriptions/mine
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/subscriptions/mine",
+  "timestamp": "2026-12-29T23:02:18.747243523Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AS18 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/subscriptions/1/status
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/subscriptions/1/status",
+  "timestamp": "2026-12-29T23:02:18.754430762Z"
+}
+
+RESULTADO: conforme

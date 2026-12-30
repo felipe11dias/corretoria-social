@@ -6,9 +6,11 @@
 **Stack:** Java 21 · Spring Boot 3.5.x · PostgreSQL 16 · Docker
 **Versão do relatório:** 1.0
 
-> **Documento vivo.** O Sumário de Progresso abaixo é o plano de trabalho e o registro da
-> execução. Cada etapa corresponde a uma seção homônima neste relatório e tem seu status
-> atualizado conforme a execução avança.
+> **Registro encerrado da Fase 1, concluída em 26/07/2026.** Contagens, versões, endpoints e
+> pendências descritos aqui são os daquela data. O que mudou depois está em
+> [Requisitos da Fase 1, seção 9](../requisitos/requisitos-corretoria-v1_0.md#9-o-que-mudou-depois-da-fase-1);
+> o estado atual, no [`README.md`](../../README.md). Cada etapa do Sumário de Progresso corresponde
+> a uma seção homônima.
 
 ---
 

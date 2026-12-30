@@ -13,10 +13,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -62,9 +64,13 @@ public class RealtorPostController {
             + "@realtorPostSecurity.canDeleteComment(#postId, #commentId, authentication)";
 
     private final RealtorPostService realtorPostService;
+    private final PagedResourcesAssembler<RealtorPostResponse> pagedResourcesAssembler;
 
-    public RealtorPostController(RealtorPostService realtorPostService) {
+    public RealtorPostController(
+            RealtorPostService realtorPostService,
+            PagedResourcesAssembler<RealtorPostResponse> pagedResourcesAssembler) {
         this.realtorPostService = realtorPostService;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @PostMapping("/realtors/{realtorId}/posts")
@@ -94,13 +100,14 @@ public class RealtorPostController {
     @Operation(summary = "Lista o mural do corretor", 
             description = "Endpoint público. Com token, `likedByMe` diz se quem consulta já curtiu.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "Página de publicações"))
-    public Page<RealtorPostResponse> findByRealtor(
+    public PagedModel<EntityModel<RealtorPostResponse>> findByRealtor(
             @PathVariable Long realtorId,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable,
             Authentication authentication) {
 
-        return realtorPostService.findByRealtor(realtorId, pageable, authentication);
+        return pagedResourcesAssembler.toModel(
+                realtorPostService.findByRealtor(realtorId, pageable, authentication));
     }
 
     @PutMapping("/posts/{postId}")
@@ -171,6 +178,8 @@ public class RealtorPostController {
             description = "Aberto a qualquer usuário autenticado, cliente ou corretor.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Comentário publicado"),
+            @ApiResponse(responseCode = "400", description = "Conteúdo vazio ou longo demais",
+                    content = @Content),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content),
             @ApiResponse(responseCode = "404", description = "Publicação inexistente",

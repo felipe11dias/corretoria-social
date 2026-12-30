@@ -12,10 +12,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -51,9 +53,13 @@ public class RealtorSubscriptionController {
             "hasRole('ADMIN') or @realtorSubscriptionSecurity.isOwner(#id, authentication)";
 
     private final RealtorSubscriptionService realtorSubscriptionService;
+    private final PagedResourcesAssembler<RealtorSubscriptionResponse> pagedResourcesAssembler;
 
-    public RealtorSubscriptionController(RealtorSubscriptionService realtorSubscriptionService) {
+    public RealtorSubscriptionController(
+            RealtorSubscriptionService realtorSubscriptionService,
+            PagedResourcesAssembler<RealtorSubscriptionResponse> pagedResourcesAssembler) {
         this.realtorSubscriptionService = realtorSubscriptionService;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @GetMapping("/plan")
@@ -98,11 +104,12 @@ public class RealtorSubscriptionController {
             @ApiResponse(responseCode = "403", description = "Usuário sem `ROLE_REALTOR`",
                     content = @Content)
     })
-    public Page<RealtorSubscriptionResponse> findMine(
+    public PagedModel<EntityModel<RealtorSubscriptionResponse>> findMine(
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication) {
 
-        return realtorSubscriptionService.findMine(authentication, pageable);
+        return pagedResourcesAssembler.toModel(
+                realtorSubscriptionService.findMine(authentication, pageable));
     }
 
     @GetMapping
@@ -119,12 +126,13 @@ public class RealtorSubscriptionController {
             @ApiResponse(responseCode = "403", description = "Usuário sem `ROLE_ADMIN`",
                     content = @Content)
     })
-    public Page<RealtorSubscriptionResponse> findQueue(
+    public PagedModel<EntityModel<RealtorSubscriptionResponse>> findQueue(
             @ModelAttribute RealtorSubscriptionSearchRequest request,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.ASC)
             Pageable pageable) {
 
-        return realtorSubscriptionService.findQueue(request, pageable);
+        return pagedResourcesAssembler.toModel(
+                realtorSubscriptionService.findQueue(request, pageable));
     }
 
     @PatchMapping("/{id}/status")

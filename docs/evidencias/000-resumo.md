@@ -1,4 +1,12 @@
-# Evidências da matriz 15.2
+# Evidências da Fase 1 (matriz 15.2)
+
+> **Escopo:** só os endpoints de autenticação e usuários, na versão 1.0.0. Os demais estão nas
+> [evidências da Fase 2](fase-2/000-resumo.md).
+>
+> **Ao repetir a coleta:** desde a migration `V16`, trocar a senha invalida os tokens já emitidos.
+> Depois de `P1`, faça um novo login antes de usar o token desse usuário.
+>
+> O cenário `M3` não existe: foi retirado quando e-mail e login se tornaram imutáveis.
 
 Coletadas em 2026-07-26 12:06:55 contra a pilha subida do zero com
 `docker compose down -v && docker compose up --build`.

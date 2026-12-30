@@ -3,7 +3,46 @@
 **Autor:** Felipe Dias Mac Dowell
 **Data:** 2026-07-31
 **Depende de:** [`relatorio-corretoria-v1_0.md`](../relatorios/relatorio-corretoria-v1_0.md) (fundação de identidade — autenticação, usuários, papéis —, concluída em 26/07/2026, 15 etapas, 136 testes, 32 regras de ArchUnit) e [`requisitos-corretoria-v1_0.md`](requisitos-corretoria-v1_0.md) (mesmos requisitos, em formato de requisitos)
-**Natureza deste documento:** requisitos e modelagem — ainda não há código desta fase implementado. É o ponto de partida para a Fase 2, do mesmo jeito que um relatório de etapas registrará a execução depois.
+**Status:** concluído em 29/12/2026; ver o [relatório da Fase 2](../relatorios/relatorio-corretoria-v2_0.md). As seções 1 a 12 preservam o planejamento de 31/07/2026; a seção a seguir registra o que mudou na implementação e prevalece sobre elas.
+
+## Conformidade com a implementação
+
+Conferido com o código em 29/12/2026 (versão 1.1.0, migrations até a `V16`).
+
+| Entrega | Situação |
+|---|---|
+| Cluster A — anúncios | ✅ implementado (`V6`) |
+| Cluster B — busca salva e notificações | ✅ implementado (`V7`, `V11`) |
+| Cluster C — negociação | ✅ implementado (`V8`) |
+| Cluster D — social | ✅ implementado (`V9`) |
+| Cluster E — moderação | ✅ implementado (`V10`, `V12`) |
+| Gate 2.F — evidências e relatório | ✅ [251 cenários](../evidencias/fase-2/000-resumo.md) e [relatório](../relatorios/relatorio-corretoria-v2_0.md) |
+
+### O que ficou diferente do planejado
+
+| Seção | Planejado | Implementado |
+|---|---|---|
+| 2, 9 | Nenhuma regra nova de ArchUnit | Quatro regras novas, três para o pacote `event` e uma para listas paginadas: 36 no total |
+| 2 | Recuperação de senha fora do escopo | Implementada, com limite de envios por conta |
+| 3 | Administrador publica anúncio | Só o corretor publica; o administrador edita, muda a situação e gere as fotos de qualquer anúncio |
+| 3 | Moderação restrita às denúncias | O administrador também exclui publicações e comentários do mural |
+| 3, 7 | Qualquer anúncio é público | Só o `ACTIVE`; os demais respondem `404` a quem não é o dono nem administrador |
+| 5.2 | `Notification` só com mensagem | Guarda também o recurso relacionado e os dados citados na mensagem |
+| 5.2, 6 (regra 12) | Sete tipos de notificação | Dez: entraram `LISTING_REPORT_DECIDED`, `DONATION_CONFIRMED` e `SUBSCRIPTION_ACTIVATED` |
+| 5.3 | `amount` maior que zero | Precisa também ficar abaixo do dobro do preço pedido |
+| 5.5 | `ListingReport` sem data da decisão | Ganhou `decidedAt` |
+| 6 (regra 8) | Corretor nunca propõe sobre o próprio anúncio | A proposta do corretor é sempre sobre o próprio anúncio, dirigida ao cliente da busca pública; o proibido é negociar consigo mesmo |
+| 6 (regra 15), 11 (decisão 12) | Sem destaque pago nem assinatura | Doações e destaque pago do corretor implementados, com confirmação manual do Pix |
+| 7 | `POST /realtors/{id}/reviews` | `PUT`, porque há uma avaliação por par e a nova substitui a anterior |
+| 7 | `GET /saved-searches/public` público ou autenticado | Exige token |
+| 7 | Direção da proposta inferida do papel | Inferida da posse do anúncio, já que um usuário pode acumular papéis |
+| 7 | Edição de anúncio e de busca salva só pelo dono | Dono ou administrador |
+| 9 | Haversine em consulta nativa ou extensão | Haversine em JPQL, sem consulta nativa |
+| 10.2 | `MatchingService` | `ListingMatchingService` |
+
+A API também ganhou rotas não previstas na seção 7, como capa da foto, perfil público do corretor,
+listas de favoritos e seguidos, edição e exclusão no mural e acompanhamento das próprias
+denúncias. A lista atual está no [`README.md`](../../README.md#endpoints).
 
 ## 1. Contexto e objetivo
 
@@ -23,7 +62,7 @@ elicitação de requisitos conduzido em 5 rodadas de perguntas dirigidas —
 20 decisões de modelo de dados e de escopo de funcionalidade, cada uma
 confirmada explicitamente antes de entrar aqui.
 
-## 2. Estado atual da fundação (resumo)
+## 2. Estado da fundação no início da Fase 2 (resumo)
 
 - **Stack:** Java 21, Spring Boot 3.5.16, PostgreSQL 16, Flyway, MapStruct,
   springdoc-openapi, JWT (jjwt), Spring Security, HATEOAS.

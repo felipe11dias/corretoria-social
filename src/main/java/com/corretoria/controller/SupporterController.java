@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,9 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class SupporterController {
 
     private final SupporterService supporterService;
+    private final PagedResourcesAssembler<SupporterResponse> pagedResourcesAssembler;
 
-    public SupporterController(SupporterService supporterService) {
+    public SupporterController(
+            SupporterService supporterService,
+            PagedResourcesAssembler<SupporterResponse> pagedResourcesAssembler) {
         this.supporterService = supporterService;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @GetMapping
@@ -35,10 +41,11 @@ public class SupporterController {
                     sempre a do total doado; `sort` é ignorado. No empate, vem antes quem \
                     chegou ao valor primeiro.""")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "Página do ranking"))
-    public Page<SupporterResponse> findRanking(
+    public PagedModel<EntityModel<SupporterResponse>> findRanking(
             @ModelAttribute SupporterSearchRequest request, Pageable pageable) {
 
-        return supporterService.findRanking(request, pageable);
+        return pagedResourcesAssembler.toModel(
+                supporterService.findRanking(request, pageable));
     }
 
     @GetMapping("/summary")

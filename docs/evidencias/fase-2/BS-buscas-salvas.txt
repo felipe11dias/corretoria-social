@@ -1,0 +1,782 @@
+Cluster B: buscas salvas
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+BS01 | Cliente cria busca pública
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "PROPERTY", "visibility": "PUBLIC", "title": "Procuro apartamento em Fortaleza", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/saved-searches/1
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "visibility": "PUBLIC",
+  "title": "Procuro apartamento em Fortaleza",
+  "active": true,
+  "operationType": null,
+  "minPrice": null,
+  "maxPrice": 600000,
+  "city": "Fortaleza",
+  "state": null,
+  "neighborhood": null,
+  "latitude": null,
+  "longitude": null,
+  "radiusKm": null,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "propertyCriteria": {
+    "propertyType": null,
+    "minBedrooms": 2,
+    "minBathrooms": null,
+    "minTotalArea": null
+  },
+  "vehicleCriteria": null,
+  "createdAt": "2026-12-29T23:02:12.766973684",
+  "lastUpdatedAt": "2026-12-29T23:02:12.766973684",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches/1"
+    },
+    "savedSearches": {
+      "href": "http://localhost:8080/api/v1/saved-searches"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS02 | Cliente cria busca privada
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "VEHICLE", "visibility": "PRIVATE", "title": "Alerta de veículo", "maxPrice": 50000, "city": "Fortaleza", "propertyCriteria": null, "vehicleCriteria": {"brand": "Toyota"}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/saved-searches/2
+
+{
+  "id": 2,
+  "type": "VEHICLE",
+  "visibility": "PRIVATE",
+  "title": "Alerta de veículo",
+  "active": true,
+  "operationType": null,
+  "minPrice": null,
+  "maxPrice": 50000,
+  "city": "Fortaleza",
+  "state": null,
+  "neighborhood": null,
+  "latitude": null,
+  "longitude": null,
+  "radiusKm": null,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "propertyCriteria": null,
+  "vehicleCriteria": {
+    "vehicleType": null,
+    "brand": "Toyota",
+    "maxMileageKm": null,
+    "minManufactureYear": null
+  },
+  "createdAt": "2026-12-29T23:02:12.816972352",
+  "lastUpdatedAt": "2026-12-29T23:02:12.816972352",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches/2"
+    },
+    "savedSearches": {
+      "href": "http://localhost:8080/api/v1/saved-searches"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS03 | Campos obrigatórios ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:12.849251654Z",
+  "errors": {
+    "type": "O tipo da busca é obrigatório",
+    "title": "O título da busca é obrigatório",
+    "visibility": "A visibilidade da busca é obrigatória"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS04 | Critérios de veículo em busca de imóvel
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "PROPERTY", "visibility": "PUBLIC", "title": "Procuro apartamento em Fortaleza", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": null, "vehicleCriteria": {"brand": "Toyota"}}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-saved-search",
+  "title": "Busca salva inválida",
+  "status": 400,
+  "detail": "Os critérios específicos devem ser os do tipo da busca: \"propertyCriteria\" para PROPERTY, \"vehicleCriteria\" para VEHICLE",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:12.875106170Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS05 | Faixa de preço invertida
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "PROPERTY", "visibility": "PUBLIC", "title": "Procuro apartamento em Fortaleza", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}, "minPrice": 900000}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-saved-search",
+  "title": "Busca salva inválida",
+  "status": 400,
+  "detail": "O preço mínimo não pode ser maior que o preço máximo",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:12.898920344Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS06 | Corretor tenta criar
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "PROPERTY", "visibility": "PUBLIC", "title": "Procuro apartamento em Fortaleza", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:12.918305820Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS07 | Cliente lista as próprias
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "savedSearchResponseList": [
+      {
+        "id": 2,
+        "type": "VEHICLE",
+        "visibility": "PRIVATE",
+        "title": "Alerta de veículo",
+        "active": true,
+        "operationType": null,
+        "minPrice": null,
+        "maxPrice": 50000.0,
+        "city": "Fortaleza",
+        "state": null,
+        "neighborhood": null,
+        "latitude": null,
+        "longitude": null,
+        "radiusKm": null,
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "propertyCriteria": null,
+        "vehicleCriteria": {
+          "vehicleType": null,
+          "brand": "Toyota",
+          "maxMileageKm": null,
+          "minManufactureYear": null
+        },
+        "createdAt": "2026-12-29T23:02:12.816972",
+        "lastUpdatedAt": "2026-12-29T23:02:12.816972",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/saved-searches/2"
+          },
+          "savedSearches": {
+            "href": "http://localhost:8080/api/v1/saved-searches"
+          }
+        }
+      },
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "visibility": "PUBLIC",
+        "title": "Procuro apartamento em Fortaleza",
+        "active": true,
+        "operationType": null,
+        "minPrice": null,
+        "maxPrice": 600000.0,
+        "city": "Fortaleza",
+        "state": null,
+        "neighborhood": null,
+        "latitude": null,
+        "longitude": null,
+        "radiusKm": null,
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "propertyCriteria": {
+          "propertyType": null,
+          "minBedrooms": 2,
+          "minBathrooms": null,
+          "minTotalArea": null
+        },
+        "vehicleCriteria": null,
+        "createdAt": "2026-12-29T23:02:12.766974",
+        "lastUpdatedAt": "2026-12-29T23:02:12.766974",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/saved-searches/1"
+          },
+          "savedSearches": {
+            "href": "http://localhost:8080/api/v1/saved-searches"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+BS08 | Corretor não tem buscas
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:12.979402193Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS09 | Vitrine mostra só a pública
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/saved-searches/public
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "savedSearchResponseList": [
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "visibility": "PUBLIC",
+        "title": "Procuro apartamento em Fortaleza",
+        "active": true,
+        "operationType": null,
+        "minPrice": null,
+        "maxPrice": 600000.0,
+        "city": "Fortaleza",
+        "state": null,
+        "neighborhood": null,
+        "latitude": null,
+        "longitude": null,
+        "radiusKm": null,
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "propertyCriteria": {
+          "propertyType": null,
+          "minBedrooms": 2,
+          "minBathrooms": null,
+          "minTotalArea": null
+        },
+        "vehicleCriteria": null,
+        "createdAt": "2026-12-29T23:02:12.766974",
+        "lastUpdatedAt": "2026-12-29T23:02:12.766974",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/saved-searches/1"
+          },
+          "savedSearches": {
+            "href": "http://localhost:8080/api/v1/saved-searches"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches/public?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+BS10 | Dono atualiza
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/1
+  Authorization: Bearer (token de cliente)
+  Corpo: {"visibility": "PUBLIC", "title": "Procuro apartamento de 2 quartos", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}, "active": true}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "visibility": "PUBLIC",
+  "title": "Procuro apartamento de 2 quartos",
+  "active": true,
+  "operationType": null,
+  "minPrice": null,
+  "maxPrice": 600000,
+  "city": "Fortaleza",
+  "state": null,
+  "neighborhood": null,
+  "latitude": null,
+  "longitude": null,
+  "radiusKm": null,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "propertyCriteria": {
+    "propertyType": null,
+    "minBedrooms": 2,
+    "minBathrooms": null,
+    "minTotalArea": null
+  },
+  "vehicleCriteria": null,
+  "createdAt": "2026-12-29T23:02:12.766974",
+  "lastUpdatedAt": "2026-12-29T23:02:12.766974",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches/1"
+    },
+    "savedSearches": {
+      "href": "http://localhost:8080/api/v1/saved-searches"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+BS11 | Campos obrigatórios ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/1
+  Authorization: Bearer (token de cliente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/saved-searches/1",
+  "timestamp": "2026-12-29T23:02:13.110299786Z",
+  "errors": {
+    "visibility": "A visibilidade da busca é obrigatória",
+    "title": "O título da busca é obrigatório",
+    "active": "Informe se a busca continua ativa"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS12 | Raio sem coordenada
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/1
+  Authorization: Bearer (token de cliente)
+  Corpo: {"visibility": "PUBLIC", "title": "Procuro apartamento de 2 quartos", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}, "active": true, "radiusKm": 5}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-saved-search",
+  "title": "Busca salva inválida",
+  "status": 400,
+  "detail": "A busca por raio exige latitude e longitude",
+  "instance": "/api/v1/saved-searches/1",
+  "timestamp": "2026-12-29T23:02:13.144427769Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS13 | Outro cliente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/1
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"visibility": "PUBLIC", "title": "Procuro apartamento de 2 quartos", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}, "active": true}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/saved-searches/1",
+  "timestamp": "2026-12-29T23:02:13.187072866Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS14 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/999999
+  Authorization: Bearer (token de admin)
+  Corpo: {"visibility": "PUBLIC", "title": "Procuro apartamento de 2 quartos", "maxPrice": 600000, "city": "Fortaleza", "propertyCriteria": {"minBedrooms": 2}, "active": true}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Busca salva não encontrada: 999999",
+  "instance": "/api/v1/saved-searches/999999",
+  "timestamp": "2026-12-29T23:02:13.215369583Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS15 | Cliente cria busca para excluir
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "PROPERTY", "visibility": "PRIVATE", "title": "Procuro apartamento em Fortaleza", "maxPrice": 600000, "city": "Recife", "propertyCriteria": {"minBedrooms": 2}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/saved-searches/3
+
+{
+  "id": 3,
+  "type": "PROPERTY",
+  "visibility": "PRIVATE",
+  "title": "Procuro apartamento em Fortaleza",
+  "active": true,
+  "operationType": null,
+  "minPrice": null,
+  "maxPrice": 600000,
+  "city": "Recife",
+  "state": null,
+  "neighborhood": null,
+  "latitude": null,
+  "longitude": null,
+  "radiusKm": null,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "propertyCriteria": {
+    "propertyType": null,
+    "minBedrooms": 2,
+    "minBathrooms": null,
+    "minTotalArea": null
+  },
+  "vehicleCriteria": null,
+  "createdAt": "2026-12-29T23:02:13.246128561",
+  "lastUpdatedAt": "2026-12-29T23:02:13.246128561",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/saved-searches/3"
+    },
+    "savedSearches": {
+      "href": "http://localhost:8080/api/v1/saved-searches"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS16 | Outro cliente
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/saved-searches/3
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/saved-searches/3",
+  "timestamp": "2026-12-29T23:02:13.278190447Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS17 | Dono exclui
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/saved-searches/3
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+BS18 | Efeito: excluída não existe mais
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/saved-searches/3
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Busca salva não encontrada: 3",
+  "instance": "/api/v1/saved-searches/3",
+  "timestamp": "2026-12-29T23:02:13.350354544Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS19 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/saved-searches
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:13.358986939Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS20 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/saved-searches
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/saved-searches",
+  "timestamp": "2026-12-29T23:02:13.387803908Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS21 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/saved-searches/public
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/saved-searches/public",
+  "timestamp": "2026-12-29T23:02:13.403939412Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS22 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/saved-searches/1
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/saved-searches/1",
+  "timestamp": "2026-12-29T23:02:13.412487425Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+BS23 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/saved-searches/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/saved-searches/1",
+  "timestamp": "2026-12-29T23:02:13.424965029Z"
+}
+
+RESULTADO: conforme
