@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram id="c4-backend-contexto" name="c4-backend-contexto">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="760" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t" value="Corretoria Backend: contexto (C4 nível 1)" style="text;html=0;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;strokeColor=none;fillColor=none;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="920" height="30" as="geometry"/></mxCell>
+        <mxCell id="front" value="Corretoria Frontend&#10;[Sistema externo]&#10;Site para visitante, cliente,&#10;corretor e administrador" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#FFFFFF;dashed=1;dashPattern=8 4;strokeWidth=3;" vertex="1" parent="1"><mxGeometry x="100" y="90" width="320" height="130" as="geometry"/></mxCell>
+        <mxCell id="dev" value="Desenvolvedor&#10;[Pessoa]&#10;Consulta o Swagger&#10;e usa o Postman" style="shape=mxgraph.c4.person2;whiteSpace=wrap;html=0;fillColor=#08427B;strokeColor=#052E56;fontColor=#FFFFFF;align=center;" vertex="1" parent="1"><mxGeometry x="640" y="80" width="200" height="150" as="geometry"/></mxCell>
+        <mxCell id="back" value="Corretoria Backend&#10;[Sistema]&#10;Regras, permissões, dados, fotos e avisos da plataforma" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="100" y="360" width="800" height="120" as="geometry"/></mxCell>
+        <mxCell id="smtp" value="Servidor de e-mail&#10;[Sistema externo]&#10;Mailpit em desenvolvimento" style="rounded=1;arcSize=6;whiteSpace=wrap;html=0;fillColor=#999999;strokeColor=#6B6B6B;fontColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="340" y="600" width="320" height="110" as="geometry"/></mxCell>
+        <mxCell id="e5" value="Lê e grava&#10;[JSON e fotos/HTTPS]" style="endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#707070;exitX=0.5;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="front" target="back"><mxGeometry x="0" relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e6" value="Testa a API&#10;[JSON/HTTP]" style="endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#707070;exitX=0.5;exitY=1;entryX=0.8;entryY=0;" edge="1" parent="1" source="dev" target="back"><mxGeometry x="0" relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="e7" value="Envia avisos e links de senha&#10;[SMTP]" style="endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#707070;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="back" target="smtp"><mxGeometry x="0" relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="leg" value="Borda tracejada: planejado, ainda sem código." style="text;html=0;align=left;verticalAlign=middle;fontSize=12;strokeColor=none;fillColor=none;" vertex="1" parent="1"><mxGeometry x="100" y="725" width="600" height="24" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

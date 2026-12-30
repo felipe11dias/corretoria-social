@@ -22,7 +22,7 @@ Java 21 (LTS) · Spring Boot 3.5.x · Maven · JUnit 5 · Mockito · AssertJ.
 percorra o checklist §6. Ao revisar, entregue o parecer §7.
 
 Skills irmãs: `corretoria-naming-standards` (nomes) e `corretoria-architecture-guard`
-(camadas). Conflito entre elas não deve existir — se aparecer, pare e sinalize.
+(camadas). As decisões de arquitetura estão em `docs/adr/`; esta skill mostra como escrevê-las em código. Conflito entre elas não deve existir — se aparecer, pare e sinalize.
 
 ---
 
@@ -39,8 +39,8 @@ public record Email(String value) {
             Pattern.compile("^[\\w.+-]+@[\\w-]+\\.[\\w.-]{2,}$");
 
     public Email {
-        Objects.requireNonNull(value, "O e-mail é obrigatório");
-        value = value.trim().toLowerCase(Locale.ROOT);
+        ObjectUtils.requireNonBlank(value, "O e-mail é obrigatório");
+        value = TextUtils.normalize(value);
         if (!PATTERN.matcher(value).matches()) {
             throw new IllegalArgumentException("E-mail inválido: " + value);
         }
@@ -111,14 +111,23 @@ void save(Optional<User> user)             // Optional em parâmetro
 private Optional<String> name;             // Optional em campo
 ```
 
-### 1.6 Text blocks para SQL/JSON literal
+### 1.6 Text blocks para JPQL
+
+Consultas são sempre **JPQL**; `nativeQuery` não é usado no projeto (ADR-012).
 
 ```java
-@Query(value = """
-        SELECT u.* FROM users u
-        WHERE lower(u.name) LIKE lower(concat('%', :name, '%'))
-        """, nativeQuery = true)
+@Query("""
+        SELECT l FROM Listing l
+        WHERE l.status = :status
+          AND (:city IS NULL OR lower(l.city) = :city)
+        """)
 ```
+
+Três armadilhas que os testes com mock não pegam:
+
+- **`lower(:param)` nulo falha no PostgreSQL.** Normalize em Java e aplique `lower` só na coluna.
+- **`:data IS NULL` com data nula falha.** Use `cast(:data as LocalDateTime) IS NULL`.
+- **`save()` em entidade com id é `merge`** e devolve o filho novo com `id: null`. Use `flush()`.
 
 ### 1.7 Streams
 
@@ -127,7 +136,8 @@ private Optional<String> name;             // Optional em campo
 - `toList()` (Java 16+) em vez de `collect(Collectors.toList())`.
 - Sem stream aninhado de 3 níveis: extraia método com nome de intenção.
 - Cuidado com N+1: stream sobre coleções lazy (`user.getRoles()`, `user.getAddresses()`)
-  dispara consultas — resolva com `join fetch` no repository.
+  dispara consultas. O projeto resolve com `@BatchSize` na coleção: `join fetch` de coleção em consulta paginada faz o
+  Hibernate paginar em memória.
 
 ### 1.8 Outros recursos
 
@@ -150,7 +160,8 @@ private Optional<String> name;             // Optional em campo
 - **Um nível de abstração por método.** Se um método mistura orquestração e detalhe,
   extraia.
 - **Alvo: até ~20 linhas.** Acima disso, quase sempre há um método escondido.
-- **Máximo 3 parâmetros.** Mais que isso → agrupe em um `record` de parâmetro.
+- **Máximo 3 parâmetros.** Mais que isso → agrupe em um `record` de parâmetro. Exceções: construtor de injeção e método
+  de repository com `@Query`.
 - **Sem parâmetro booleano de controle** (`save(user, true)`): crie dois métodos com nome
   próprio.
 - **Sem flag de saída dupla:** um método consulta **ou** modifica, nunca os dois.
@@ -319,7 +330,7 @@ public class UserService {
 - **Proibido:** `new` de dependência com comportamento dentro do service, `@Autowired` em
   campo, injeção por setter, `static` mutável, service chamando `LocalDateTime.now()`
   diretamente quando a data é regra de negócio testável (injete um `Clock` — caso do
-  vencimento de `PasswordResetToken`).
+  vencimento de `PasswordResetToken`). O `Clock` está em UTC e `created_at`, no fuso do servidor: não compare os dois.
 
 ---
 
@@ -332,7 +343,8 @@ Estas não são estilo — são corretude:
    do corpo é falha de autorização (*IDOR*).
 2. **Autocadastro nunca concede `ROLE_ADMIN`.** O `register` rejeita explicitamente
    (`ForbiddenOperationException`), impedindo escalonamento de privilégio.
-3. **Senha só existe como hash BCrypt.** Nunca logue, retorne ou compare senha em texto
+3. **Senha de usuário existente só muda por `User.changePassword`**, que avança `tokenVersion` e derruba os JWT já
+   emitidos (ADR-004). `setPassword` é só do cadastro. **Senha só existe como hash BCrypt.** Nunca logue, retorne ou compare senha em texto
    plano; comparação sempre por `passwordEncoder.matches`.
 4. **`Response` nunca carrega senha, hash ou token** — exceto `AuthResponse`, que carrega o
    JWT emitido.
@@ -342,6 +354,11 @@ Estas não são estilo — são corretude:
    aceitável.
 7. **Gestão de usuários é do admin.** Listagem e busca exigem `ROLE_ADMIN`; não implemente
    atalho que exponha coleção de usuários a papel comum.
+8. **Evento carrega só o id**, e quem consome relê o banco depois do commit (ADR-010).
+9. **Falha de e-mail vira `warn`** e não desfaz a operação (ADR-011). Registre o id do usuário, nunca o e-mail.
+10. **Papéis se acumulam.** Não presuma que corretor e cliente são pessoas diferentes; compare ids.
+
+As demais regras de domínio estão no `CLAUDE.md`, que prevalece sobre esta lista.
 
 ---
 
@@ -379,6 +396,11 @@ class UserServiceTest {
     }
 }
 ```
+
+Controller usa `@WebMvcTest` com o `SecurityConfig` real, para provar a autorização, inclusive a recusa.
+
+**Mudou consulta, mapeamento JPA, cascade ou migration?** A suíte não alcança isso (ADR-014): suba a infraestrutura e
+exercite o endpoint no caminho feliz, em um caso de posse e em um de filtro. Se não puder, diga que não foi verificado.
 
 Regras: um comportamento por teste · AssertJ (`assertThat`) · BDD Mockito
 (`given`/`willReturn`/`then`) · `@Nested` por método · `@DisplayName` em português · sem
@@ -419,10 +441,12 @@ lógica condicional no teste · cobrir o caminho triste, não só o feliz · sem
 **Testes**
 - [ ] Caminho feliz + triste cobertos
 - [ ] AssertJ + BDD Mockito + `@Nested` + `@DisplayName`
+- [ ] Consulta, mapeamento ou migration exercitados com o banco real
 
 **Consistência**
 - [ ] Nomes conforme `corretoria-naming-standards`
 - [ ] Camadas conforme `corretoria-architecture-guard`
+- [ ] Nenhuma ADR contrariada; decisão nova ou alterada tem ADR
 
 ---
 
