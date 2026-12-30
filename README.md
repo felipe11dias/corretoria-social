@@ -174,10 +174,16 @@ As camadas são `controller → service → repository → entity`, e o `Archite
 quando uma dependência viola essa ordem. O schema muda só por migration do Flyway, em
 `src/main/resources/db/migration`.
 
+A visão completa está no [DAS do backend](docs/DAS/DAS-corretoria-backend.md), e o motivo de cada escolha,
+nas [ADRs](docs/adr/README.md).
+
 ## Documentação
 
 | Documento | Conteúdo |
 |-----------|----------|
+| [DAS do sistema](docs/DAS/DAS-corretoria-sistema.md) | O produto inteiro: site, API, banco, storage e suas relações |
+| [DAS do backend](docs/DAS/DAS-corretoria-backend.md) | Arquitetura desta API, pendências e riscos |
+| [Decisões de arquitetura](docs/adr/README.md) | 14 ADRs, com motivo, alternativas e custos |
 | [`CLAUDE.md`](CLAUDE.md) | Guia de desenvolvimento: regras de domínio, convenções e armadilhas |
 | [Requisitos da Fase 2](docs/requisitos/requisitos-corretoria-v2_0.md) | Domínio de anúncios e o que mudou na implementação |
 | [Requisitos da Fase 1](docs/requisitos/requisitos-corretoria-v1_0.md) | Plataforma de identidade |

@@ -61,6 +61,9 @@ Aplique as três skills de `.claude/skills/`, nesta ordem:
 As cópias do repositório prevalecem sobre as instaladas como plugin. Um conceito novo entra no
 glossário **antes** do primeiro código.
 
+O motivo das decisões está nas ADRs (`docs/adr/`); as skills dizem como aplicá-las. Se uma skill contrariar uma
+ADR vigente, vale a ADR, e a skill é corrigida na mesma mudança.
+
 ## Arquitetura
 
 `controller → service → repository → entity/enums`, sem pular nem inverter camada. Pacotes
@@ -189,6 +192,10 @@ Três defeitos que os testes com mock não pegaram:
 4. Variável de ambiente nova: `application.yml`, `docker-compose.yml` e `.env.example`; no `README.md`,
    só se exigir revisão antes de produção.
 5. Versão nova: `pom.xml` e a tag da imagem no `docker-compose.yml`.
+6. Decisão de arquitetura nova ou alterada: nova ADR em `docs/adr/`, a tabela da seção 4 da skill de
+   arquitetura, as regras das skills afetadas e o DAS do backend. Se mudar a relação
+   com o site, também o DAS do sistema. ADR aceita não é reescrita. Diagrama em `docs/c4/` alterado: exporte o
+   PNG de novo.
 
 Git: branch `<tipo>/<escopo>-<descrição>` (`feat/listing-core`) e Conventional Commits em
 português com escopo (`feat(proposal): ...`). O corpo explica o porquê da decisão. Só faça commit
@@ -201,16 +208,17 @@ ou push quando for pedido.
 | Execução, mapa de endpoints, permissões e tipos de erro | `README.md` |
 | Parâmetros, corpos e retornos de cada endpoint | Swagger (anotações nos controllers) |
 | Variáveis de ambiente | `.env.example`; as que exigem revisão em produção, `README.md` |
+| O produto inteiro e a relação entre as partes | `docs/DAS/DAS-corretoria-sistema.md` |
+| Arquitetura, pendências e riscos do backend | `docs/DAS/DAS-corretoria-backend.md` |
+| Motivo de cada decisão de arquitetura | `docs/adr/README.md` |
 | Requisitos e decisões da Fase 2 | `docs/requisitos/requisitos-corretoria-v2_0.md` (Conformidade e seções 6, 11 e 12) |
 | Decisões, defeitos e limitações da Fase 2 | `docs/relatorios/relatorio-corretoria-v2_0.md` |
 | Decisões e defeitos da Fase 1 | `docs/relatorios/relatorio-corretoria-v1_0.md` |
 | Requisitos da Fase 1, em resumo | `docs/requisitos/requisitos-corretoria-v1_0.md` |
 
 Em caso de conflito, vale o código com seus testes, depois o `README.md`, depois os requisitos.
-Os documentos em `docs/` são registros de época. Divergências já conhecidas:
+O DAS e as ADRs são mantidos; requisitos, relatórios e evidências são registros de época. Divergência
+já conhecida:
 
 - Nos dois documentos de requisitos, o corpo preserva o texto original. O que a implementação mudou
   está em "Conformidade com a implementação" (v2.0) e na seção 9 (v1.0), que prevalecem.
-- As skills de nomenclatura e de arquitetura não citam o pacote `event`, e o
-  `reference/ArchitectureTest.java` não tem as três regras dele. Vale o teste em `src/test`.
-- A skill de estilo traz exemplo de consulta com `nativeQuery`; o projeto usa JPQL.

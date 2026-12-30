@@ -23,7 +23,10 @@ Raiz de pacote: `com.corretoria` · Java 21 · Spring Boot 3.5.x · PostgreSQL 1
 
 **Escopo:** identidade, autenticação, autorização e gestão de usuários (corretor, cliente,
 administrador) — Fase 1 — e o domínio de anúncios de imóveis e automóveis, busca salva,
-negociação, camada social e moderação — Fase 2.
+negociação, camada social e moderação — Fase 2 —, além de doações e destaque pago.
+
+As decisões de arquitetura por trás dos nomes estão em `docs/adr/` (contrato em `record`: ADR-003; rotas: ADR-007;
+portas de infraestrutura: ADR-009 e ADR-011; eventos: ADR-010).
 
 ## Como usar esta skill
 
@@ -126,6 +129,7 @@ com.corretoria.<camada>[.<subcontexto>]
 | `mapper` | mapeadores MapStruct |
 | `exception` | exceções de domínio + `GlobalExceptionHandler` |
 | `security` | JWT e beans de autorização |
+| `event` | eventos de domínio, em `record` só com o id |
 | `util` | utilitários estáticos |
 | `vo.shared` | VOs de valor estáveis |
 | `vo.v1.request` / `vo.v1.response` | VOs de contrato versionados |
@@ -151,6 +155,8 @@ responsabilidade:
 | Config | `<Assunto>Config` | `SecurityConfig`, `OpenApiConfig` |
 | Filtro | `<Assunto>Filter` | `JwtAuthenticationFilter` |
 | Bean de autorização | `<Agregado>Security` | `UserSecurity` |
+| Evento de domínio | `<Agregado><Particípio>Event` | `ListingPublishedEvent`, `PasswordRecoveryRequestedEvent` |
+| Configuração tipada | `<Assunto>Properties`, no pacote que a usa | `StorageProperties`, `JwtProperties` |
 | Utilitário | `<Assunto>Utils` (final, construtor privado) | `TextUtils`, `ObjectUtils` |
 | Exceção | `<Situação>Exception` | `DuplicateResourceException` |
 | Enum | `<Conceito>` singular | `RoleName` |
@@ -254,10 +260,10 @@ V<n>__<verbo>_<objeto>.sql          # dois underscores após a versão
 |-------|-----|---------|
 | `create` | nova tabela | `V1__create_initial_schema.sql` |
 | `add` | nova coluna/constraint/índice | `V5__add_audit_columns.sql` |
-| `alter` | mudança de coluna existente | `V6__alter_users_login_length.sql` |
-| `drop` | remoção | `V7__drop_users_legacy_column.sql` |
+| `alter` | mudança de coluna ou constraint existente | `V15__alter_notifications_type_check.sql` |
+| `drop` | remoção | `V<n>__drop_users_legacy_column.sql` |
 | `seed` | dados | `V2__seed_demo_users.sql` |
-| `rename` | renomeação | `V8__rename_users_status_column.sql` |
+| `rename` | renomeação | `V<n>__rename_users_status_column.sql` |
 
 Regras: versão inteira sequencial, sem lacuna, sem reaproveitar número; descrição em
 `snake_case` inglês; **migration aplicada é imutável** (mudança = nova migration).
@@ -281,6 +287,7 @@ Regras:
 - Sem `/api/v1/user` (singular) nem `/Users` (maiúscula).
 - Sem barra final.
 - Campos JSON em `camelCase`, espelhando o `record` do VO. Nunca `snake_case` no contrato.
+- Lista paginada em HATEOAS (`_embedded`, `_links`, `page`); nunca o formato de `Page`.
 - Headers customizados: `X-Corretoria-<Assunto>` em `Train-Case`.
 
 ---
@@ -292,8 +299,8 @@ Regras:
 | Property (`application.yml`) | `kebab-case` sob namespace `corretoria.` | `corretoria.jwt.expiration` |
 | Variável de ambiente | `UPPER_SNAKE_CASE` | `JWT_SECRET`, `DB_PASSWORD` |
 | Profile Spring | minúsculo | `dev`, `test`, `prod` |
-| Serviço no compose | minúsculo curto | `app`, `db` |
-| Imagem Docker | `corretoria-<módulo>:<tag>` | `corretoria-api:1.0.0` |
+| Serviço no compose | minúsculo curto | `app`, `db`, `storage`, `mail` |
+| Imagem Docker | `corretoria-<módulo>:<tag>` | `corretoria-api:1.1.0` |
 | Banco | `corretoria-app` | — |
 
 Nunca coloque segredo literal em `application.yml` — sempre `${VAR:default-de-exemplo}`.
@@ -312,8 +319,8 @@ Nunca coloque segredo literal em `application.yml` — sempre `${VAR:default-de-
 | Bloco `@Nested` | `PascalCase` = nome do método sob teste | `class Register { ... }` |
 | Fixture/builder | `a<Entidade>` / `<Entidade>Fixture` | `aRealtorUser()` |
 
-Estrutura interna: comentários `// arrange`, `// act`, `// assert` (ou Given/When/Then),
-sempre nessa ordem.
+Estrutura interna: preparar, agir e verificar, sempre nessa ordem. Os comentários `// arrange`, `// act` e `// assert`
+são opcionais; linhas em branco bastam quando o teste é curto.
 
 ---
 
@@ -326,6 +333,14 @@ sempre nessa ordem.
 | Commit | Conventional Commits, imperativo, PT ou EN consistente | `feat(user): adiciona troca de senha` |
 | Escopo do commit | agregado ou camada | `user`, `auth`, `security`, `db` |
 | Tag | `v<major>.<minor>.<patch>` | `v1.0.0` |
+
+### Documentos de arquitetura
+
+| Artefato | Convenção | Exemplo |
+|----------|-----------|---------|
+| ADR | `docs/adr/ADR-NNN-<título-kebab>.md` | `ADR-010-eventos-internos-apos-o-commit.md` |
+| DAS | `docs/DAS/DAS-corretoria-<parte>.md` | `DAS-corretoria-backend.md` |
+| Diagrama C4 | `docs/c4/<parte>-<nível>.drawio`, com o `.png` ao lado | `sistema-containers.drawio` |
 
 ---
 

@@ -19,11 +19,12 @@ description: >
 Arquitetura: **Layered Architecture** (camadas), raiz `com.corretoria`.
 Enforcement: **ArchUnit 1.4.x** em `ArchitectureTest`, executado em `mvn test`.
 
-**Escopo:** identidade, autenticação, autorização e gestão de usuários. Toda evolução deve
-caber nesta mesma estrutura de camadas, sem exceção nova.
+**Escopo:** o backend inteiro: identidade, anúncios, buscas e avisos, propostas, social, moderação, apoio e
+assinaturas. Toda evolução deve caber nesta mesma estrutura de camadas, sem exceção nova.
 
 ## Como usar esta skill
 
+0. Leia a ADR do assunto (§4). Ela diz o que já foi decidido e o que foi descartado.
 1. Classifique cada artefato novo/alterado em uma camada (§1).
 2. Confira a **regra de dependência** (§2). Violação = veto + alternativa conforme.
 3. Verifique as **invariantes por camada** (§3).
@@ -52,6 +53,7 @@ caber nesta mesma estrutura de camadas, sem exceção nova.
 | Mapeadores | `mapper` | `service` |
 | Exceções | `exception` | todas |
 | Segurança | `security` | `config`, `controller` (via SpEL em `@PreAuthorize`), `service` |
+| Eventos de domínio | `event` | `service`; `event` não depende de nada do projeto |
 | Configuração | `config` | ninguém depende de `config`; `config` depende de quem precisar |
 | Utilitários | `util` | todas; `util` não depende de nada do projeto |
 
@@ -68,13 +70,19 @@ controller ──► service ──► repository ──► entity
 
 **Permitido**
 
-- `controller` → `service`, `vo`, `exception`, `security`, `util`
-- `service` → `repository`, `entity`, `enums`, `mapper`, `vo`, `exception`, `util`, `security`
+- `controller` → `service`, `vo`, `exception`, `security`, `util` (**não** `entity` nem `enums`)
+- `service` → `repository`, `entity`, `enums`, `mapper`, `vo`, `event`, `exception`, `util`, `security`
 - `repository` → `entity`, `enums`
 - `mapper` → `entity`, `vo`, `enums`
 - `entity` → `entity`, `enums`, `jakarta.persistence`, `java.*`
-- `util` → apenas `java.*`
-- `security` → `repository`, `entity`, `enums`, `exception`, `config`, `util`
+- `event` e `util` → apenas `java.*`
+- `security` → `repository`, `entity`, `enums`, `exception`, `util`
+
+**Classe `*Properties` mora onde é usada** (`service` ou `security`), não em `config`: ninguém depende de `config`. A
+classe de `config` apenas a habilita com `@EnableConfigurationProperties`.
+
+**Filtro por enum no controller** entra em um VO que resolve o padrão, como
+`ListingReportSearchRequest.effectiveStatus()`, porque o controller não importa `enums`.
 
 **Por que `security` lê o repository direto.** `CustomUserDetailsService` e
 `UserSecurity.isSelf` precisam resolver o usuário autenticado a cada requisição. Passar pelo
@@ -88,6 +96,9 @@ identidade. A segurança é transversal e fica **abaixo** da apresentação — 
 
 | Violação | Por quê |
 |----------|---------|
+| `controller` → `entity` / `enums` | amarra a API ao domínio; use VO |
+| qualquer pacote → `config` | a configuração é folha; `*Properties` fica com quem a usa |
+| `event` → `entity` | a entidade chegaria desanexada à outra thread |
 | `controller` → `repository` | pula a camada de negócio; regra nasce no controller e se duplica |
 | `service` → `controller` | inversão de fluxo; acopla negócio ao transporte |
 | `repository` → `service` / `vo` / `controller` | persistência não conhece camadas superiores |
@@ -108,6 +119,9 @@ lógica para o service, criar um método de consulta no service, ou extrair um V
 ### Controller
 - Anotado com `@RestController` e `@RequestMapping("/api/v1/...")`.
 - Recebe e devolve **somente VO** (ou `EntityModel`/`PagedModel` sobre VO).
+- Lista paginada sai como `PagedModel`, pelo `PagedResourcesAssembler`. **Nunca `Page`.**
+- Rota nova nasce fechada. Leitura pública só entrando em `PUBLIC_GET_ENDPOINTS`, do `SecurityConfig`.
+- Posse por bean do agregado: `@listingSecurity.isOwner(#id, authentication)`.
 - Sem `try/catch` de exceção de domínio — o `GlobalExceptionHandler` centraliza.
 - Sem `@Transactional`.
 - Autorização declarativa por `@PreAuthorize`; nunca `if (user.getRole()...)` no corpo.
@@ -116,19 +130,26 @@ lógica para o service, criar um método de consulta no service, ou extrair um V
 - Anotado com `@Service`; escrita em `@Transactional`, leitura em
   `@Transactional(readOnly = true)`.
 - Injeção **por construtor** (campos `final`). Nunca `@Autowired` em campo.
-- Nunca devolve entidade para fora; converte via mapper.
+- Nunca devolve entidade ao controller; converte via mapper.
+- Infraestrutura entra por porta (`StorageService`, `MailService`); só a implementação conhece o SDK.
+- Trabalho que não é de quem chamou sai por evento: `record` só com o id, `@TransactionalEventListener(AFTER_COMMIT)`,
+  `@Async` e transação `REQUIRES_NEW`.
 - Resolve o usuário autenticado pelo contexto de segurança — **nunca confia em id de dono
   vindo do corpo da requisição**. Regra crítica do Corretoria: identidade e posse vêm do
   token, não do payload.
 
 ### Repository
 - `interface` estendendo `JpaRepository<Entidade, Long>`. Nunca classe concreta.
-- Sem lógica: apenas query methods derivados, `@Query` ou `Specification`.
-- Um repository por **agregado raiz** (`User`, `Role`, `PasswordResetToken`). Entidades
-  filhas (`Address`) são gerenciadas pelo agregado via cascade / `orphanRemoval`.
+- Sem lógica: apenas query methods derivados ou `@Query` em **JPQL**. Consulta nativa exige ADR.
+- Um repository por **agregado raiz** (`User`, `Listing`, `Proposal`). Entidades filhas (`Address`, `Property`,
+  `Vehicle`, `ListingPhoto`) são gerenciadas pela raiz via cascade / `orphanRemoval`.
+- Vínculos consultados direto (`ListingFavorite`, `RealtorFollow`, `RealtorPostLike`) têm repository próprio.
 
 ### Entity
-- `@Entity` + `@Table(name = "...")` explícito; estende `Auditable`.
+- `@Entity` + `@Table(name = "...")` explícito.
+- Entidade com ciclo de vida estende `Auditable`. Vínculo puro (favorito, seguir, curtida) tem só `createdAt` e `UNIQUE`
+  no banco.
+- Invariante importante também vira `CHECK` ou `UNIQUE` na migration.
 - Sem `@JsonProperty`, `@Schema`, Bean Validation de contrato ou qualquer anotação de API.
 - Sem `@Autowired`, sem chamada a bean.
 - Coleções inicializadas; `equals`/`hashCode` por `id` (nunca por coleção).
@@ -144,27 +165,42 @@ lógica para o service, criar um método de consulta no service, ou extrair um V
 
 ## 4. Decisões arquiteturais registradas
 
-| Decisão | Motivo |
-|---------|--------|
-| Camadas, não Hexagonal/Clean | escopo com regras diretas; menor complexidade acidental com a mesma separação exigida pelo SOLID |
-| VO em vez de DTO | imutabilidade e igualdade por valor do `record` Java 21 |
-| MapStruct em vez de mapeamento manual/reflexivo | geração em compilação, suporte a `record`, zero reflection |
-| Flyway com `ddl-auto: validate` | schema é artefato versionado, não efeito colateral do Hibernate |
-| Autorização por posse + escopo administrativo | evita *IDOR*; gestão de usuários é do admin |
-| Papéis em tabela associativa | permite acúmulo de papéis sem mudança de schema |
-| `ProblemDetail` (RFC 7807) | contrato de erro único e padronizado |
+**O registro oficial são as ADRs, em `docs/adr/`.** Esta tabela só diz qual ler antes de mexer em cada assunto; o motivo,
+as alternativas e os custos estão lá.
 
-Ao propor uma mudança que contrarie qualquer linha acima, **explicite o trade-off e peça
-confirmação** antes de implementar.
+| Vai mexer em | Decisão vigente | ADR |
+|---|---|---|
+| Camada, pacote ou dependência | Camadas, não Hexagonal/Clean; regras em ArchUnit | 001 |
+| Schema, migration ou constraint | PostgreSQL; schema só pelo Flyway, com `ddl-auto: validate` | 002 |
+| Contrato ou conversão | VO em `record`, nunca DTO; MapStruct com campo não mapeado como erro | 003 |
+| Login, token ou senha | JWT sem estado, com `tokenVersion`; papéis lidos do banco | 004 |
+| Permissão ou rota pública | Papel e posse em `@PreAuthorize`; papéis acumuláveis em tabela associativa | 005 |
+| Resposta de erro | `ProblemDetail` (RFC 7807); `type` é contrato publicado | 006 |
+| Rota ou lista paginada | `/api/v1`, HATEOAS, `PagedModel` | 007 |
+| Anúncio, imóvel ou veículo | `Listing` é a única raiz; sem herança JPA | 008 |
+| Foto ou arquivo | Storage S3 atrás de porta; o banco guarda a chave | 009 |
+| Evento ou trabalho assíncrono | Evento interno só com id, após o commit, sem mensageria | 010 |
+| Notificação ou e-mail | O registro no banco é a verdade; falha de e-mail vira `warn` | 011 |
+| Busca ou distância | JPQL com Haversine; sem consulta nativa nem extensão | 012 |
+| Doação, assinatura ou destaque | Pix conferido pelo administrador; a API não movimenta dinheiro | 013 |
+| Estratégia de teste | Suíte rápida e coleta contra a infraestrutura real | 014 |
+
+**Ao propor mudança que contrarie uma ADR:** explicite o trade-off e peça confirmação antes de implementar. Confirmada, a
+mesma entrega traz:
+
+1. a **ADR nova** em `docs/adr/`, com a antiga marcada como `Substituída por ADR-NNN` (ADR aceita não é reescrita);
+2. a linha desta tabela e as regras das skills afetadas;
+3. o DAS do backend e, se mudar a relação com o site, o DAS do sistema.
 
 ---
 
 ## 5. Regras de ArchUnit — `ArchitectureTest`
 
 Local: `src/test/java/com/corretoria/architecture/ArchitectureTest.java`.
-Referência completa e compilável: `reference/ArchitectureTest.java` (nesta skill).
+Cópia de referência: `reference/ArchitectureTest.java` (nesta skill), **idêntica** ao teste real. Mudou um, copie para o
+outro na mesma entrega. Se divergirem, vale o de `src/test`.
 
-Toda regra abaixo deve existir. Ao adicionar um pacote/categoria nova, adicione a regra
+São **36 regras**. A tabela resume os grupos. Toda regra abaixo deve existir. Ao adicionar um pacote/categoria nova, adicione a regra
 correspondente na mesma entrega.
 
 | Grupo | Regra | Método |
@@ -178,12 +214,15 @@ correspondente na mesma entrega.
 | Contrato | Todo VO é `record` | `classes().should().beRecords()` |
 | Contrato | Controller não retorna entity | `noMethods()...haveRawReturnType(...)` |
 | Contrato | Controller não retorna `Page`: lista paginada é `PagedModel` | `noMethods()...haveRawReturnType(...)` |
+| Contrato | Lista paginada não sai como `Page` | `noMethods()...haveRawReturnType(assignableTo(Slice.class))` |
 | Contrato | `Response` não expõe senha/hash (exceto `AuthResponse`) | `noFields()...` |
 | Persistência | Repository é interface e estende `JpaRepository` | `classes().should().beInterfaces()` / `beAssignableTo` |
 | Transporte | Service/entity/repository sem `org.springframework.web` e `jakarta.servlet` | `noClasses()...` |
 | Transação | `@Transactional` só em `service` | `classes().that().areAnnotatedWith(Transactional.class).should().resideInAPackage("..service..")` |
 | Injeção | Sem `@Autowired` em campo; campos de dependência `final` | `noFields().should().beAnnotatedWith(Autowired.class)` |
 | Utilitário | `util` não depende de pacote do projeto | `noClasses()...` |
+| Evento | Evento é `record`, só carrega identificador e mora em `event` | três regras sobre `..event..` |
+| Configuração | Ninguém depende de `config` | `noClasses()...` |
 | Ciclos | Nenhum ciclo entre pacotes | `slices().matching("com.corretoria.(*)..").should().beFreeOfCycles()` |
 | Nomenclatura | Sufixo bate com o pacote (`*Controller` em `..controller..` etc.) | `classes().that().haveSimpleNameEndingWith(...)` |
 | Nomenclatura | Sem interface prefixada com `I`; sem `DTO` no nome | `noClasses()...` |
@@ -196,7 +235,7 @@ Diretrizes:
 - `freeze()` (`FreezingArchRule`) só é aceitável para dívida herdada, com justificativa
   escrita no teste e prazo. Nunca para violação nova.
 - Nunca "conserte" um teste de arquitetura relaxando a regra. Conserte o código. Se a regra
-  estiver errada, altere-a explicitamente, com justificativa registrada em §4.
+  estiver errada, altere-a explicitamente, com a justificativa em uma ADR.
 
 ### ⚠️ Verifique a contagem de testes, não só o "BUILD SUCCESS"
 
@@ -207,7 +246,7 @@ descritores de teste baseados em campo da engine do ArchUnit: a suíte reporta
 `pom.xml` fixa `maven-surefire-plugin` em **3.5.2**.
 
 Regra prática: ao rodar `mvn test`, confirme que o `ArchitectureTest` reporta **o número de
-regras que existem na classe**. `Tests run: 0` com build verde é falha, não sucesso. Refaça
+regras que existem na classe** (hoje, 36). `Tests run: 0` com build verde é falha, não sucesso. Refaça
 essa conferência sempre que o Spring Boot, o Surefire ou o ArchUnit forem atualizados.
 
 **A suíte roda hoje sem nenhum relaxamento.** Os dois que existiram durante a construção —
@@ -239,8 +278,8 @@ do gerador, não a regra.
 1. Leia a violação: classe de origem, classe de destino, tipo de acesso.
 2. Classifique:
    - **Código errado** (caso comum) → mova a lógica para a camada correta.
-   - **Regra desatualizada** → só se a arquitetura mudou por decisão consciente; atualize §4
-     e a regra juntas.
+   - **Regra desatualizada** → só se a arquitetura mudou por decisão consciente; escreva a ADR e
+     atualize §4 e a regra juntas.
 3. Correções típicas:
 
 | Violação | Correção |
@@ -266,6 +305,8 @@ do gerador, não a regra.
 
 **Regra de dependência:** ✅ conforme | ⛔ violada
 (se violada) Pedido: <o que foi pedido> · Regra: <§2, linha> · Alternativa conforme: <...>
+
+**ADR aplicável:** ADR-NNN, conforme | contrariada (exige ADR nova) | nenhuma
 
 **Invariantes:** lista do que foi verificado (construtor, @Transactional, VO, etc.)
 
