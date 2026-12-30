@@ -1,0 +1,775 @@
+Cluster E: moderação
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+MO01 | Cliente denuncia
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/3/reports
+  Authorization: Bearer (token de cliente)
+  Corpo: {"reason": "MISLEADING_INFO", "detail": "As fotos não correspondem ao imóvel."}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "reporter": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "reason": "MISLEADING_INFO",
+  "detail": "As fotos não correspondem ao imóvel.",
+  "status": "OPEN",
+  "reportCountForListing": 1,
+  "decidedBy": null,
+  "decidedAt": null,
+  "createdAt": "2026-12-29T23:02:17.24170363",
+  "lastUpdatedAt": "2026-12-29T23:02:17.24170363"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO02 | Efeito: administrador é avisado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Unread-Count: 1
+
+{
+  "_embedded": {
+    "notificationResponseList": [
+      {
+        "id": 10,
+        "type": "LISTING_REPORTED",
+        "message": "Denúncia sobre o anúncio \"Apartamento compatível\". Motivo: informação enganosa.",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:17.251395",
+        "listingId": 3,
+        "proposalId": null,
+        "reviewId": null,
+        "listingReportId": 1,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": "Apartamento compatível",
+        "savedSearchTitle": null,
+        "amount": null,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/10/read"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/notifications?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO03 | Efeito: corretor denunciado não é avisado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications?size=100
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Unread-Count: 4
+
+{
+  "_embedded": {
+    "notificationResponseList": [
+      {
+        "id": 9,
+        "type": "NEW_FOLLOWER",
+        "message": "Cliente Demonstracao começou a acompanhar você.",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:16.284197",
+        "listingId": null,
+        "proposalId": null,
+        "reviewId": null,
+        "listingReportId": null,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": null,
+        "savedSearchTitle": null,
+        "amount": null,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/9/read"
+          }
+        }
+      },
+      {
+        "id": 8,
+        "type": "NEW_REVIEW",
+        "message": "Cliente Demonstracao avaliou você com nota 3.",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:15.559003",
+        "listingId": null,
+        "proposalId": null,
+        "reviewId": 1,
+        "listingReportId": null,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": null,
+        "savedSearchTitle": null,
+        "amount": null,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/8/read"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "type": "NEW_REVIEW",
+        "message": "Cliente Demonstracao avaliou você com nota 5.",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:15.50948",
+        "listingId": null,
+        "proposalId": null,
+        "reviewId": 1,
+        "listingReportId": null,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": null,
+        "savedSearchTitle": null,
+        "amount": null,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/7/read"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "type": "NEW_PROPOSAL",
+        "message": "Nova proposta de R$ 480.000,00 sobre o anúncio \"Apartamento compatível\".",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:14.416344",
+        "listingId": 3,
+        "proposalId": 1,
+        "reviewId": null,
+        "listingReportId": null,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": "Apartamento compatível",
+        "savedSearchTitle": null,
+        "amount": 480000.0,
+        "proposalStatus": "PENDING",
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/2/read"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/notifications?page=0&size=100&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 100,
+    "totalElements": 4,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO04 | Motivo ausente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/3/reports
+  Authorization: Bearer (token de cliente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/listings/3/reports",
+  "timestamp": "2026-12-29T23:02:17.395905278Z",
+  "errors": {
+    "reason": "O motivo da denúncia é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO05 | Denúncia do próprio anúncio
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/3/reports
+  Authorization: Bearer (token de corretor)
+  Corpo: {"reason": "MISLEADING_INFO", "detail": "As fotos não correspondem ao imóvel."}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "Não faz sentido denunciar o próprio anúncio: edite-o ou mude a situação dele",
+  "instance": "/api/v1/listings/3/reports",
+  "timestamp": "2026-12-29T23:02:17.416016125Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO06 | Anúncio inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/999999/reports
+  Authorization: Bearer (token de cliente)
+  Corpo: {"reason": "MISLEADING_INFO", "detail": "As fotos não correspondem ao imóvel."}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999/reports",
+  "timestamp": "2026-12-29T23:02:17.433871759Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO07 | Segunda denúncia em aberto
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/3/reports
+  Authorization: Bearer (token de cliente)
+  Corpo: {"reason": "MISLEADING_INFO", "detail": "As fotos não correspondem ao imóvel."}
+
+RESPOSTA
+  Status: 409 (esperado: 409)
+
+{
+  "type": "https://api.corretoria.app/problems/duplicate-resource",
+  "title": "Conflito de dados",
+  "status": 409,
+  "detail": "Você já tem uma denúncia em aberto para o anúncio 3",
+  "instance": "/api/v1/listings/3/reports",
+  "timestamp": "2026-12-29T23:02:17.461762456Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO08 | Administrador vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/reports
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingReportResponseList": [
+      {
+        "id": 1,
+        "listing": {
+          "id": 3,
+          "type": "PROPERTY",
+          "status": "ACTIVE",
+          "title": "Apartamento compatível",
+          "price": 500000.0,
+          "operationType": "SALE",
+          "neighborhood": "Aldeota",
+          "city": "Fortaleza",
+          "state": "CE",
+          "coverPhotoUrl": null
+        },
+        "reporter": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "reason": "MISLEADING_INFO",
+        "detail": "As fotos não correspondem ao imóvel.",
+        "status": "OPEN",
+        "reportCountForListing": 1,
+        "decidedBy": null,
+        "decidedAt": null,
+        "createdAt": "2026-12-29T23:02:17.241704",
+        "lastUpdatedAt": "2026-12-29T23:02:17.241704"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/reports?page=0&size=10&sort=createdAt,asc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO09 | Cliente não vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/reports
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/reports",
+  "timestamp": "2026-12-29T23:02:17.526874083Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO10 | Situação ausente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/reports/1/status",
+  "timestamp": "2026-12-29T23:02:17.546018405Z",
+  "errors": {
+    "status": "A decisão sobre a denúncia é obrigatória"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO11 | Cliente não decide
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: Bearer (token de cliente)
+  Corpo: {"status": "DISMISSED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/reports/1/status",
+  "timestamp": "2026-12-29T23:02:17.562622588Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO12 | Devolver para OPEN
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "OPEN"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "A decisão da denúncia é REVIEWED ou DISMISSED: OPEN é de onde ela parte",
+  "instance": "/api/v1/reports/1/status",
+  "timestamp": "2026-12-29T23:02:17.597359444Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO13 | Administrador acolhe
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "REVIEWED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "reporter": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "reason": "MISLEADING_INFO",
+  "detail": "As fotos não correspondem ao imóvel.",
+  "status": "REVIEWED",
+  "reportCountForListing": 1,
+  "decidedBy": "admin.demo",
+  "decidedAt": "2026-12-29T23:02:17.62765718",
+  "createdAt": "2026-12-29T23:02:17.241704",
+  "lastUpdatedAt": "2026-12-29T23:02:17.644839731"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO14 | Efeito: o anúncio continua no ar
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/3
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 3,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento compatível",
+  "description": "Três quartos, nascente.",
+  "price": 500000.0,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:13.45596",
+  "lastUpdatedAt": "2026-12-29T23:02:13.45596",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO15 | Segunda decisão
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "DISMISSED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "A denúncia já foi decidida e não volta para a fila: um problema que reaparece é uma denúncia nova",
+  "instance": "/api/v1/reports/1/status",
+  "timestamp": "2026-12-29T23:02:17.683435435Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO16 | Denúncia inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/999999/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "REVIEWED"}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Denúncia não encontrada: 999999",
+  "instance": "/api/v1/reports/999999/status",
+  "timestamp": "2026-12-29T23:02:17.697964811Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO17 | Denunciante acompanha, sem saber quem decidiu
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/reports/mine
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "ownListingReportResponseList": [
+      {
+        "id": 1,
+        "listing": {
+          "id": 3,
+          "type": "PROPERTY",
+          "status": "ACTIVE",
+          "title": "Apartamento compatível",
+          "price": 500000.0,
+          "operationType": "SALE",
+          "neighborhood": "Aldeota",
+          "city": "Fortaleza",
+          "state": "CE",
+          "coverPhotoUrl": null
+        },
+        "reason": "MISLEADING_INFO",
+        "detail": "As fotos não correspondem ao imóvel.",
+        "status": "REVIEWED",
+        "createdAt": "2026-12-29T23:02:17.241704",
+        "decidedAt": "2026-12-29T23:02:17.627657"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/reports/mine?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+MO18 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/reports
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/reports",
+  "timestamp": "2026-12-29T23:02:17.755911824Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO19 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/reports
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/reports",
+  "timestamp": "2026-12-29T23:02:17.771417876Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO20 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/reports/mine
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/reports/mine",
+  "timestamp": "2026-12-29T23:02:17.778336251Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+MO21 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/reports/1/status
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/reports/1/status",
+  "timestamp": "2026-12-29T23:02:17.784516764Z"
+}
+
+RESULTADO: conforme

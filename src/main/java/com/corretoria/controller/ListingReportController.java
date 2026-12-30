@@ -1,6 +1,5 @@
 package com.corretoria.controller;
 
-import com.corretoria.vo.v1.request.ListingReportSearchRequest;
 import com.corretoria.service.ListingReportService;
 import com.corretoria.vo.v1.request.ListingReportCreationRequest;
 import com.corretoria.vo.v1.request.ListingReportSearchRequest;
@@ -14,10 +13,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -57,9 +58,16 @@ public class ListingReportController {
     private static final String ADMIN_ONLY = "hasRole('ADMIN')";
 
     private final ListingReportService listingReportService;
+    private final PagedResourcesAssembler<OwnListingReportResponse> ownPagedResourcesAssembler;
+    private final PagedResourcesAssembler<ListingReportResponse> pagedResourcesAssembler;
 
-    public ListingReportController(ListingReportService listingReportService) {
+    public ListingReportController(
+            ListingReportService listingReportService,
+            PagedResourcesAssembler<OwnListingReportResponse> ownPagedResourcesAssembler,
+            PagedResourcesAssembler<ListingReportResponse> pagedResourcesAssembler) {
         this.listingReportService = listingReportService;
+        this.ownPagedResourcesAssembler = ownPagedResourcesAssembler;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @PostMapping("/listings/{id}/reports")
@@ -106,11 +114,12 @@ public class ListingReportController {
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content)
     })
-    public Page<OwnListingReportResponse> findMine(
+    public PagedModel<EntityModel<OwnListingReportResponse>> findMine(
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication) {
 
-        return listingReportService.findMine(authentication, pageable);
+        return ownPagedResourcesAssembler.toModel(
+                listingReportService.findMine(authentication, pageable));
     }
 
     @GetMapping("/reports")
@@ -130,12 +139,13 @@ public class ListingReportController {
             @ApiResponse(responseCode = "403", description = "Usuário sem `ROLE_ADMIN`",
                     content = @Content)
     })
-    public Page<ListingReportResponse> findQueue(
+    public PagedModel<EntityModel<ListingReportResponse>> findQueue(
             @ModelAttribute ListingReportSearchRequest request,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.ASC)
             Pageable pageable) {
 
-        return listingReportService.findQueue(request, pageable);
+        return pagedResourcesAssembler.toModel(
+                listingReportService.findQueue(request, pageable));
     }
 
     @PatchMapping("/reports/{id}/status")

@@ -1,0 +1,286 @@
+Cluster B: notificações
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+NO01 | Efeito: anúncio compatível gera aviso ao cliente
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Unread-Count: 1
+
+{
+  "_embedded": {
+    "notificationResponseList": [
+      {
+        "id": 1,
+        "type": "SEARCH_MATCH",
+        "message": "Um anúncio novo casou com a sua busca \"Procuro apartamento de 2 quartos\": Apartamento compatível — R$ 500.000,00, em Aldeota, Fortaleza/CE.",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:13.562709",
+        "listingId": 3,
+        "proposalId": null,
+        "reviewId": null,
+        "listingReportId": null,
+        "actorId": null,
+        "actorName": null,
+        "listingTitle": "Apartamento compatível",
+        "savedSearchTitle": "Procuro apartamento de 2 quartos",
+        "amount": 500000.0,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/1/read"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/notifications?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+VERIFICAÇÃO DE EFEITO
+  E-mail recebido no Mailpit pelo cliente: True
+
+==========================================================================================
+NO02 | Administrador tenta marcar aviso alheio
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/1/read
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/notifications/1/read",
+  "timestamp": "2026-12-29T23:02:14.160291929Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+NO03 | Destinatário marca como lida
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/1/read
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "SEARCH_MATCH",
+  "message": "Um anúncio novo casou com a sua busca \"Procuro apartamento de 2 quartos\": Apartamento compatível — R$ 500.000,00, em Aldeota, Fortaleza/CE.",
+  "read": true,
+  "createdAt": "2026-12-29T23:02:13.562709",
+  "listingId": 3,
+  "proposalId": null,
+  "reviewId": null,
+  "listingReportId": null,
+  "actorId": null,
+  "actorName": null,
+  "listingTitle": "Apartamento compatível",
+  "savedSearchTitle": "Procuro apartamento de 2 quartos",
+  "amount": 500000.0,
+  "proposalStatus": null,
+  "_links": {
+    "notifications": {
+      "href": "http://localhost:8080/api/v1/notifications"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+NO04 | Id inexistente, recusado como alheio
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/999999/read
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/notifications/999999/read",
+  "timestamp": "2026-12-29T23:02:14.233027583Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+NO05 | Marca todas como lidas
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/read
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+NO06 | Efeito: contador zerado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Unread-Count: 0
+
+{
+  "_embedded": {
+    "notificationResponseList": [
+      {
+        "id": 1,
+        "type": "SEARCH_MATCH",
+        "message": "Um anúncio novo casou com a sua busca \"Procuro apartamento de 2 quartos\": Apartamento compatível — R$ 500.000,00, em Aldeota, Fortaleza/CE.",
+        "read": true,
+        "createdAt": "2026-12-29T23:02:13.562709",
+        "listingId": 3,
+        "proposalId": null,
+        "reviewId": null,
+        "listingReportId": null,
+        "actorId": null,
+        "actorName": null,
+        "listingTitle": "Apartamento compatível",
+        "savedSearchTitle": "Procuro apartamento de 2 quartos",
+        "amount": 500000.0,
+        "proposalStatus": null,
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/notifications?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+NO07 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/notifications",
+  "timestamp": "2026-12-29T23:02:14.327377824Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+NO08 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/read
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/notifications/read",
+  "timestamp": "2026-12-29T23:02:14.355209891Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+NO09 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/notifications/1/read
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/notifications/1/read",
+  "timestamp": "2026-12-29T23:02:14.362844437Z"
+}
+
+RESULTADO: conforme

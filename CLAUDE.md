@@ -10,18 +10,17 @@ Pacote raiz `com.corretoria`, versão 1.1.0.
 ## Estado atual (dezembro de 2026)
 
 - **Fase 1, identidade:** concluída, com relatório e 41 evidências em `docs/evidencias/`.
-- **Fase 2, domínio:** os clusters A (anúncios), B (busca salva e notificações), C (propostas),
-  D (social) e E (moderação) estão implementados e mesclados em `main`.
+- **Fase 2, domínio:** concluída, com relatório e 251 evidências em `docs/evidencias/fase-2/`. Clusters
+  A (anúncios), B (busca salva e notificações), C (propostas), D (social) e E (moderação).
 - **Apoio e assinaturas:** doações com ranking público, destaque pago do corretor e recuperação de
   senha estão implementados, fora dos cinco clusters.
-- **Falta o gate 2.F:** matriz de evidências por par (endpoint, retorno) dos cinco clusters e, em
-  seguida, `relatorio-corretoria-v2_0.md`. As evidências existentes cobrem só a Fase 1.
-- **Suíte:** 382 testes, dos quais 35 regras de ArchUnit. Atualize estes números quando mudarem.
+- **Suíte:** 393 testes, dos quais 36 regras de ArchUnit. Atualize estes números quando mudarem.
 
 O domínio está funcional, mas o projeto ainda não está pronto para produção:
 
 - Não há CI: o build só é verificado localmente.
-- Não há teste automatizado contra banco, storage ou SMTP reais.
+- Não há teste automatizado contra banco, storage ou SMTP reais. `docs/evidencias/fase-2/coletar.py`
+  exercita todos eles, mas é executado à mão e exige banco vazio.
 - Não há gateway de pagamento: o administrador confere o Pix e confirma à mão. Preço e duração do
   plano no `application.yml` são valores de exemplo.
 - O limite da recuperação de senha é por conta. Não há limite por IP em nenhum endpoint: isso fica
@@ -43,7 +42,7 @@ docker compose up -d db storage storage-init mail
 docker compose up --build                        # tudo em contêiner
 ```
 
-- **Confira a contagem, não só o `BUILD SUCCESS`.** `ArchitectureTest` deve reportar 35 testes. O
+- **Confira a contagem, não só o `BUILD SUCCESS`.** `ArchitectureTest` deve reportar 36 testes. O
   Surefire está fixado em 3.5.2 porque a 3.5.3 ignora os testes do ArchUnit e deixa o build verde
   com `Tests run: 0`. Refaça a conferência ao atualizar Spring Boot, Surefire ou ArchUnit.
 - As portas 5432 e 8080 costumam estar ocupadas nessa máquina. Defina `DB_PORT=5433` antes do
@@ -144,7 +143,8 @@ automática, aluguel de veículo e fila de aprovação de anúncios.
 ## API e erros
 
 - Rotas em `/api/v1`, substantivo no plural e em `kebab-case`; JSON em `camelCase`; respostas
-  paginadas com HATEOAS.
+  paginadas com HATEOAS. Devolva `PagedModel`, nunca `Page`:
+  o `ArchitectureTest` recusa.
 - Erros seguem ProblemDetail (RFC 7807). Lance exceção de domínio no service; o
   `GlobalExceptionHandler` traduz para HTTP.
 - O `type` de `ProblemType` é contrato publicado: não altere um existente. Crie um novo só quando
@@ -186,7 +186,8 @@ Três defeitos que os testes com mock não pegaram:
 2. Endpoint novo ou alterado: anotações OpenAPI, coleção em `postman/` e tabelas do `README.md`.
 3. Pacote ou categoria nova de classe: regra em `ArchitectureTest`, skill de arquitetura e a cópia
    em `reference/ArchitectureTest.java`.
-4. Variável de ambiente nova: `application.yml`, `docker-compose.yml`, `.env.example` e `README.md`.
+4. Variável de ambiente nova: `application.yml`, `docker-compose.yml` e `.env.example`; no `README.md`,
+   só se exigir revisão antes de produção.
 5. Versão nova: `pom.xml` e a tag da imagem no `docker-compose.yml`.
 
 Git: branch `<tipo>/<escopo>-<descrição>` (`feat/listing-core`) e Conventional Commits em
@@ -197,17 +198,19 @@ ou push quando for pedido.
 
 | Para saber | Leia |
 |---|---|
-| Endpoints, permissões, variáveis e tipos de erro | `README.md` |
-| Requisitos e decisões da Fase 2 | `docs/requisitos/requisitos-corretoria-v2_0.md` (seções 6, 11 e 12) |
+| Execução, mapa de endpoints, permissões e tipos de erro | `README.md` |
+| Parâmetros, corpos e retornos de cada endpoint | Swagger (anotações nos controllers) |
+| Variáveis de ambiente | `.env.example`; as que exigem revisão em produção, `README.md` |
+| Requisitos e decisões da Fase 2 | `docs/requisitos/requisitos-corretoria-v2_0.md` (Conformidade e seções 6, 11 e 12) |
+| Decisões, defeitos e limitações da Fase 2 | `docs/relatorios/relatorio-corretoria-v2_0.md` |
 | Decisões e defeitos da Fase 1 | `docs/relatorios/relatorio-corretoria-v1_0.md` |
 | Requisitos da Fase 1, em resumo | `docs/requisitos/requisitos-corretoria-v1_0.md` |
 
 Em caso de conflito, vale o código com seus testes, depois o `README.md`, depois os requisitos.
 Os documentos em `docs/` são registros de época. Divergências já conhecidas:
 
-- `requisitos-corretoria-v2_0.md` ainda diz que a Fase 2 não tem código e que nenhuma regra nova de
-  ArchUnit seria necessária; foram criadas três, para `event`. Ele também prevê `POST` para
-  avaliações, mas o endpoint é `PUT`.
+- Nos dois documentos de requisitos, o corpo preserva o texto original. O que a implementação mudou
+  está em "Conformidade com a implementação" (v2.0) e na seção 9 (v1.0), que prevalecem.
 - As skills de nomenclatura e de arquitetura não citam o pacote `event`, e o
   `reference/ArchitectureTest.java` não tem as três regras dele. Vale o teste em `src/test`.
 - A skill de estilo traz exemplo de consulta com `nativeQuery`; o projeto usa JPQL.

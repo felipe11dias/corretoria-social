@@ -8,10 +8,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -44,9 +46,13 @@ public class RealtorFollowController {
     private static final String CUSTOMER_ONLY = "hasRole('CUSTOMER')";
 
     private final RealtorFollowService realtorFollowService;
+    private final PagedResourcesAssembler<RealtorFollowResponse> pagedResourcesAssembler;
 
-    public RealtorFollowController(RealtorFollowService realtorFollowService) {
+    public RealtorFollowController(
+            RealtorFollowService realtorFollowService,
+            PagedResourcesAssembler<RealtorFollowResponse> pagedResourcesAssembler) {
         this.realtorFollowService = realtorFollowService;
+        this.pagedResourcesAssembler = pagedResourcesAssembler;
     }
 
     @PutMapping("/realtors/{id}/follow")
@@ -95,10 +101,11 @@ public class RealtorFollowController {
             @ApiResponse(responseCode = "403", description = "Usuário sem `ROLE_CUSTOMER`",
                     content = @Content)
     })
-    public Page<RealtorFollowResponse> findMine(
+    public PagedModel<EntityModel<RealtorFollowResponse>> findMine(
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Authentication authentication) {
 
-        return realtorFollowService.findMine(authentication, pageable);
+        return pagedResourcesAssembler.toModel(
+                realtorFollowService.findMine(authentication, pageable));
     }
 }

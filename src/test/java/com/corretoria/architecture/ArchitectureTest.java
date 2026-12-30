@@ -1,6 +1,7 @@
 package com.corretoria.architecture;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
@@ -16,6 +17,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.library.Architectures;
 import jakarta.persistence.Entity;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -109,6 +111,13 @@ public class ArchitectureTest {
             .should().haveRawReturnType(resideInAPackage(ENTITY))
             .as("O controller devolve somente VO (ou EntityModel/PagedModel sobre VO): devolver "
                     + "entidade vaza o schema e a senha para a API");
+
+    @ArchTest
+    static final ArchRule controllerNaoRetornaPageDoSpring = noMethods()
+            .that().areDeclaredInClassesThat().resideInAPackage(CONTROLLER)
+            .should().haveRawReturnType(assignableTo(Slice.class))
+            .as("Lista paginada sai como PagedModel, montada pelo PagedResourcesAssembler: o JSON "
+                    + "de Page é formato interno do Spring, sem garantia de estabilidade");
 
     @ArchTest
     static final ArchRule controllerNaoRecebeEntity = noMethods()

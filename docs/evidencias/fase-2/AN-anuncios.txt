@@ -1,0 +1,1848 @@
+Cluster A: anúncios
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+AN01 | Corretor publica imóvel
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "PROPERTY", "operationType": "SALE", "title": "Apartamento na Aldeota", "description": "Três quartos, nascente.", "price": 450000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/listings/1
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento na Aldeota",
+  "description": "Três quartos, nascente.",
+  "price": 450000,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.216160155",
+  "lastUpdatedAt": "2026-12-29T23:02:09.216160155",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/1"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN02 | Corretor publica veículo
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "VEHICLE", "operationType": "SALE", "title": "Corolla 2021", "description": "Três quartos, nascente.", "price": 98000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": null, "vehicle": {"vehicleType": "CAR", "brand": "Toyota", "model": "Corolla", "color": "Prata", "manufactureYear": 2020, "modelYear": 2021, "mileageKm": 45000, "fuelType": "FLEX", "transmission": "AUTOMATIC", "condition": "USED"}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/listings/2
+
+{
+  "id": 2,
+  "type": "VEHICLE",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Corolla 2021",
+  "description": "Três quartos, nascente.",
+  "price": 98000,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": null,
+  "vehicle": {
+    "vehicleType": "CAR",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "color": "Prata",
+    "manufactureYear": 2020,
+    "modelYear": 2021,
+    "mileageKm": 45000,
+    "fuelType": "FLEX",
+    "transmission": "AUTOMATIC",
+    "condition": "USED"
+  },
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.343152061",
+  "lastUpdatedAt": "2026-12-29T23:02:09.343152061",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/2"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN03 | Campos obrigatórios ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.405890986Z",
+  "errors": {
+    "city": "A cidade é obrigatória",
+    "latitude": "A latitude é obrigatória",
+    "longitude": "A longitude é obrigatória",
+    "type": "O tipo do anúncio é obrigatório",
+    "state": "A UF é obrigatória",
+    "neighborhood": "O bairro é obrigatório",
+    "title": "O título é obrigatório",
+    "operationType": "O tipo de operação é obrigatório",
+    "description": "A descrição é obrigatória",
+    "price": "O preço é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN04 | Veículo para alugar
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "VEHICLE", "operationType": "RENT", "title": "Corolla 2021", "description": "Três quartos, nascente.", "price": 98000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": null, "vehicle": {"vehicleType": "CAR", "brand": "Toyota", "model": "Corolla", "color": "Prata", "manufactureYear": 2020, "modelYear": 2021, "mileageKm": 45000, "fuelType": "FLEX", "transmission": "AUTOMATIC", "condition": "USED"}}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-listing",
+  "title": "Anúncio inválido",
+  "status": 400,
+  "detail": "Anúncio de veículo só admite a operação SALE: aluguel de automóvel é operação de locadora",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.450688773Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN05 | Detalhamento fora do tipo
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "PROPERTY", "operationType": "SALE", "title": "Apartamento na Aldeota", "description": "Três quartos, nascente.", "price": 450000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}, "vehicle": {"vehicleType": "CAR", "brand": "Toyota", "model": "Corolla", "color": "Prata", "manufactureYear": 2020, "modelYear": 2021, "mileageKm": 45000, "fuelType": "FLEX", "transmission": "AUTOMATIC", "condition": "USED"}}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-listing",
+  "title": "Anúncio inválido",
+  "status": 400,
+  "detail": "Um anúncio tem um único detalhamento: informe \"property\" ou \"vehicle\", conforme o tipo, nunca os dois",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.480685159Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN06 | Cliente tenta publicar
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de cliente)
+  Corpo: {"type": "PROPERTY", "operationType": "SALE", "title": "Apartamento na Aldeota", "description": "Três quartos, nascente.", "price": 450000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.505569834Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN07 | Administrador tenta publicar
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de admin)
+  Corpo: {"type": "PROPERTY", "operationType": "SALE", "title": "Apartamento na Aldeota", "description": "Três quartos, nascente.", "price": 450000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.548711905Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN08 | Catálogo sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingResponseList": [
+      {
+        "id": 2,
+        "type": "VEHICLE",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Corolla 2021",
+        "description": "Três quartos, nascente.",
+        "price": 98000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "property": null,
+        "vehicle": {
+          "vehicleType": "CAR",
+          "brand": "Toyota",
+          "model": "Corolla",
+          "color": "Prata",
+          "manufactureYear": 2020,
+          "modelYear": 2021,
+          "mileageKm": 45000,
+          "fuelType": "FLEX",
+          "transmission": "AUTOMATIC",
+          "condition": "USED"
+        },
+        "photos": [],
+        "publishedAt": "2026-12-29T23:02:09.343152",
+        "lastUpdatedAt": "2026-12-29T23:02:09.343152",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/2"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      },
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Apartamento na Aldeota",
+        "description": "Três quartos, nascente.",
+        "price": 450000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "property": {
+          "propertyType": "APARTMENT",
+          "totalArea": 98.5,
+          "bedrooms": 3,
+          "bathrooms": 2,
+          "garageSpots": null,
+          "condominiumFee": null,
+          "iptu": null,
+          "amenities": []
+        },
+        "vehicle": null,
+        "photos": [],
+        "publishedAt": "2026-12-29T23:02:09.21616",
+        "lastUpdatedAt": "2026-12-29T23:02:09.21616",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/1"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN09 | Filtros combinados com raio
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?type=PROPERTY&city=fortaleza&maxPrice=500000&minBedrooms=3&latitude=-3.7327&longitude=-38.5270&radiusKm=5
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingResponseList": [
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Apartamento na Aldeota",
+        "description": "Três quartos, nascente.",
+        "price": 450000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "property": {
+          "propertyType": "APARTMENT",
+          "totalArea": 98.5,
+          "bedrooms": 3,
+          "bathrooms": 2,
+          "garageSpots": null,
+          "condominiumFee": null,
+          "iptu": null,
+          "amenities": []
+        },
+        "vehicle": null,
+        "photos": [],
+        "publishedAt": "2026-12-29T23:02:09.21616",
+        "lastUpdatedAt": "2026-12-29T23:02:09.21616",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/1"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?type=PROPERTY&city=fortaleza&maxPrice=500000&minBedrooms=3&latitude=-3.7327&longitude=-38.5270&radiusKm=5&page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN10 | Raio que não alcança anúncio algum
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?latitude=-23.55&longitude=-46.63&radiusKm=5
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?latitude=-23.55&longitude=-46.63&radiusKm=5&page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN11 | Raio sem coordenada
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?radiusKm=5
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-field-format",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "A busca por raio exige latitude e longitude",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.793677833Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN12 | Visitante filtra anúncios pausados
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?status=PAUSED
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "Buscar anúncios com situação diferente de ACTIVE exige ser o corretor dono (filtro realtorId) ou ter o papel ROLE_ADMIN",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:09.807333210Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN13 | Visitante abre anúncio ativo
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento na Aldeota",
+  "description": "Três quartos, nascente.",
+  "price": 450000.0,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.21616",
+  "lastUpdatedAt": "2026-12-29T23:02:09.21616",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/1"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN14 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/999999
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999",
+  "timestamp": "2026-12-29T23:02:09.844980547Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN15 | Dono atualiza
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: Bearer (token de corretor)
+  Corpo: {"operationType": "SALE", "title": "Apartamento reformado", "description": "Três quartos, nascente.", "price": 440000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento reformado",
+  "description": "Três quartos, nascente.",
+  "price": 440000,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.21616",
+  "lastUpdatedAt": "2026-12-29T23:02:09.21616",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/1"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN16 | Administrador atualiza anúncio alheio
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: Bearer (token de admin)
+  Corpo: {"operationType": "SALE", "title": "Apartamento reformado", "description": "Três quartos, nascente.", "price": 440000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento reformado",
+  "description": "Três quartos, nascente.",
+  "price": 440000,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.21616",
+  "lastUpdatedAt": "2026-12-29T23:02:09.915523",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/1"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN17 | Campos obrigatórios ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: Bearer (token de corretor)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/listings/1",
+  "timestamp": "2026-12-29T23:02:10.015681365Z",
+  "errors": {
+    "state": "A UF é obrigatória",
+    "description": "A descrição é obrigatória",
+    "operationType": "O tipo de operação é obrigatório",
+    "price": "O preço é obrigatório",
+    "neighborhood": "O bairro é obrigatório",
+    "longitude": "A longitude é obrigatória",
+    "latitude": "A latitude é obrigatória",
+    "title": "O título é obrigatório",
+    "city": "A cidade é obrigatória"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN18 | Detalhamento de outro tipo
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: Bearer (token de corretor)
+  Corpo: {"operationType": "SALE", "title": "Corolla 2021", "description": "Três quartos, nascente.", "price": 98000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": null, "vehicle": {"vehicleType": "CAR", "brand": "Toyota", "model": "Corolla", "color": "Prata", "manufactureYear": 2020, "modelYear": 2021, "mileageKm": 45000, "fuelType": "FLEX", "transmission": "AUTOMATIC", "condition": "USED"}}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-listing",
+  "title": "Anúncio inválido",
+  "status": 400,
+  "detail": "Anúncio do tipo PROPERTY exige o detalhamento de imóvel em \"property\"",
+  "instance": "/api/v1/listings/1",
+  "timestamp": "2026-12-29T23:02:10.051448708Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN19 | Outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"operationType": "SALE", "title": "Apartamento reformado", "description": "Três quartos, nascente.", "price": 440000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/1",
+  "timestamp": "2026-12-29T23:02:10.094843105Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN20 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/999999
+  Authorization: Bearer (token de admin)
+  Corpo: {"operationType": "SALE", "title": "Apartamento reformado", "description": "Três quartos, nascente.", "price": 440000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999",
+  "timestamp": "2026-12-29T23:02:10.135066701Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN21 | Dono envia a primeira foto, que vira capa
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: Bearer (token de corretor)
+  Corpo: multipart/form-data, parte photo = fachada.png (image/png, 67 bytes)
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0eaca703-d64d-4a48-aae9-2bfba37ee93d.png",
+  "position": 1,
+  "cover": true
+}
+
+RESULTADO: conforme (efeito verificado)
+
+VERIFICAÇÃO DE EFEITO
+  GET http://localhost:9000/corretoria-listing-photos/listings/1/0eaca703-d64d-4a48-aae9-2bfba37ee93d.png sem token -> 200, 67 bytes, idêntico ao enviado: True
+
+==========================================================================================
+AN22 | Dono envia a segunda foto
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: Bearer (token de corretor)
+  Corpo: multipart/form-data, parte photo = fachada.png (image/png, 67 bytes)
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 2,
+  "url": "http://localhost:9000/corretoria-listing-photos/listings/1/4612a79f-3a40-4517-ab1e-5a3196c153c1.png",
+  "position": 2,
+  "cover": false
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN23 | Formato não suportado
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: Bearer (token de corretor)
+  Corpo: multipart/form-data, parte photo = nota.txt (text/plain, 5 bytes)
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-field-format",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Formato de foto não suportado: text/plain. Aceitos: image/jpeg, image/png, image/webp",
+  "instance": "/api/v1/listings/1/photos",
+  "timestamp": "2026-12-29T23:02:10.917894322Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN24 | Outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: Bearer (token de corretor2)
+  Corpo: multipart/form-data, parte photo = fachada.png (image/png, 67 bytes)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/1/photos",
+  "timestamp": "2026-12-29T23:02:10.953404931Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN25 | Anúncio inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/999999/photos
+  Authorization: Bearer (token de admin)
+  Corpo: multipart/form-data, parte photo = fachada.png (image/png, 67 bytes)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999/photos",
+  "timestamp": "2026-12-29T23:02:10.973682759Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN26 | Dono troca a capa
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/1/photos/2/cover
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 2,
+  "url": "http://localhost:9000/corretoria-listing-photos/listings/1/4612a79f-3a40-4517-ab1e-5a3196c153c1.png",
+  "position": 2,
+  "cover": true
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN27 | Outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/1/photos/2/cover
+  Authorization: Bearer (token de corretor2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/1/photos/2/cover",
+  "timestamp": "2026-12-29T23:02:11.056147983Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN28 | Foto inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/1/photos/999999/cover
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Foto não encontrada: 999999",
+  "instance": "/api/v1/listings/1/photos/999999/cover",
+  "timestamp": "2026-12-29T23:02:11.110870941Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN29 | Outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/1/photos/2
+  Authorization: Bearer (token de corretor2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/1/photos/2",
+  "timestamp": "2026-12-29T23:02:11.135779747Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN30 | Dono remove a capa
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/1/photos/2
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+AN31 | Efeito: a foto restante volta a ser a capa
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento reformado",
+  "description": "Três quartos, nascente.",
+  "price": 440000.0,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [
+    {
+      "id": 1,
+      "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0eaca703-d64d-4a48-aae9-2bfba37ee93d.png",
+      "position": 1,
+      "cover": true
+    }
+  ],
+  "publishedAt": "2026-12-29T23:02:09.21616",
+  "lastUpdatedAt": "2026-12-29T23:02:09.915523",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/1"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN32 | Foto inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/1/photos/999999
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Foto não encontrada: 999999",
+  "instance": "/api/v1/listings/1/photos/999999",
+  "timestamp": "2026-12-29T23:02:11.261304482Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN33 | 21ª foto: limite de 20 por anúncio
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: Bearer (token de corretor)
+  Corpo: multipart/form-data, parte photo = fachada.png (image/png, 67 bytes)
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-listing",
+  "title": "Anúncio inválido",
+  "status": 400,
+  "detail": "O anúncio já tem o número máximo de fotos: 20",
+  "instance": "/api/v1/listings/1/photos",
+  "timestamp": "2026-12-29T23:02:12.363881457Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN34 | Dono pausa
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/2/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {"status": "PAUSED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 2,
+  "type": "VEHICLE",
+  "operationType": "SALE",
+  "status": "PAUSED",
+  "title": "Corolla 2021",
+  "description": "Três quartos, nascente.",
+  "price": 98000.0,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": null,
+  "vehicle": {
+    "vehicleType": "CAR",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "color": "Prata",
+    "manufactureYear": 2020,
+    "modelYear": 2021,
+    "mileageKm": 45000,
+    "fuelType": "FLEX",
+    "transmission": "AUTOMATIC",
+    "condition": "USED"
+  },
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.343152",
+  "lastUpdatedAt": "2026-12-29T23:02:09.343152",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/2"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN35 | Efeito: pausado responde 404 ao visitante
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/2
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 2",
+  "instance": "/api/v1/listings/2",
+  "timestamp": "2026-12-29T23:02:12.460964556Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN36 | Efeito: pausado abre para o dono
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings/2
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 2,
+  "type": "VEHICLE",
+  "operationType": "SALE",
+  "status": "PAUSED",
+  "title": "Corolla 2021",
+  "description": "Três quartos, nascente.",
+  "price": 98000.0,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": null,
+  "vehicle": {
+    "vehicleType": "CAR",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "color": "Prata",
+    "manufactureYear": 2020,
+    "modelYear": 2021,
+    "mileageKm": 45000,
+    "fuelType": "FLEX",
+    "transmission": "AUTOMATIC",
+    "condition": "USED"
+  },
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:09.343152",
+  "lastUpdatedAt": "2026-12-29T23:02:12.415675",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/2"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN37 | Efeito: pausado some do catálogo
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingResponseList": [
+      {
+        "id": 1,
+        "type": "PROPERTY",
+        "operationType": "SALE",
+        "status": "ACTIVE",
+        "title": "Apartamento reformado",
+        "description": "Três quartos, nascente.",
+        "price": 440000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "property": {
+          "propertyType": "APARTMENT",
+          "totalArea": 98.5,
+          "bedrooms": 3,
+          "bathrooms": 2,
+          "garageSpots": null,
+          "condominiumFee": null,
+          "iptu": null,
+          "amenities": []
+        },
+        "vehicle": null,
+        "photos": [
+          {
+            "id": 1,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0eaca703-d64d-4a48-aae9-2bfba37ee93d.png",
+            "position": 1,
+            "cover": true
+          },
+          {
+            "id": 3,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/ad6bfe9b-dc59-4ae9-94e6-1c63c2e24567.png",
+            "position": 2,
+            "cover": false
+          },
+          {
+            "id": 4,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/0a6d5213-82d8-4be3-8481-fb5fdb0da034.png",
+            "position": 3,
+            "cover": false
+          },
+          {
+            "id": 5,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/3ec5f297-f470-437a-8b15-7fa09b4c5da5.png",
+            "position": 4,
+            "cover": false
+          },
+          {
+            "id": 6,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/52c000de-ca31-4f32-9c61-6b640a79c5c3.png",
+            "position": 5,
+            "cover": false
+          },
+          {
+            "id": 7,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b3980dd0-67c1-4591-b8b5-e37b8d0baf1e.png",
+            "position": 6,
+            "cover": false
+          },
+          {
+            "id": 8,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/6cdf89b9-74e8-478d-8d03-697e401f5cfd.png",
+            "position": 7,
+            "cover": false
+          },
+          {
+            "id": 9,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/a5692ba9-f3f6-4ebf-ab1e-fa20fb7bc7ee.png",
+            "position": 8,
+            "cover": false
+          },
+          {
+            "id": 10,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/03a0445b-fc7f-4af4-bf59-7a5709902a61.png",
+            "position": 9,
+            "cover": false
+          },
+          {
+            "id": 11,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b26951b1-5fd4-41fa-8399-4612f24a30cd.png",
+            "position": 10,
+            "cover": false
+          },
+          {
+            "id": 12,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/665b1753-ce91-46dd-9af3-16f7db391400.png",
+            "position": 11,
+            "cover": false
+          },
+          {
+            "id": 13,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/e0e21019-c2cb-4d2c-8307-42987db5a277.png",
+            "position": 12,
+            "cover": false
+          },
+          {
+            "id": 14,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/50ce43f6-ad44-4f75-907d-0cb5cb5ee722.png",
+            "position": 13,
+            "cover": false
+          },
+          {
+            "id": 15,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/a26c78d9-45e1-4190-8c1f-d8e6c23d87b5.png",
+            "position": 14,
+            "cover": false
+          },
+          {
+            "id": 16,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/7737547e-17d7-4b0e-afc3-588ef448a6c4.png",
+            "position": 15,
+            "cover": false
+          },
+          {
+            "id": 17,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/317324fe-2457-4c5e-9b37-e1666a90bc89.png",
+            "position": 16,
+            "cover": false
+          },
+          {
+            "id": 18,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/10a34acf-5209-4f35-86df-1cb039877d7c.png",
+            "position": 17,
+            "cover": false
+          },
+          {
+            "id": 19,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/b5120cd8-1ea5-4937-8570-07f35aa70b01.png",
+            "position": 18,
+            "cover": false
+          },
+          {
+            "id": 20,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/e2d1b4c9-f236-426b-a2ce-0b01943092a2.png",
+            "position": 19,
+            "cover": false
+          },
+          {
+            "id": 21,
+            "url": "http://localhost:9000/corretoria-listing-photos/listings/1/2dcce882-c94c-4930-87f2-2d7c9fce61c6.png",
+            "position": 20,
+            "cover": false
+          }
+        ],
+        "publishedAt": "2026-12-29T23:02:09.21616",
+        "lastUpdatedAt": "2026-12-29T23:02:09.915523",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/1"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN38 | Dono filtra os próprios pausados
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/listings?status=PAUSED&realtorId=1
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingResponseList": [
+      {
+        "id": 2,
+        "type": "VEHICLE",
+        "operationType": "SALE",
+        "status": "PAUSED",
+        "title": "Corolla 2021",
+        "description": "Três quartos, nascente.",
+        "price": 98000.0,
+        "neighborhood": "Aldeota",
+        "city": "Fortaleza",
+        "state": "CE",
+        "latitude": -3.7327,
+        "longitude": -38.527,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "property": null,
+        "vehicle": {
+          "vehicleType": "CAR",
+          "brand": "Toyota",
+          "model": "Corolla",
+          "color": "Prata",
+          "manufactureYear": 2020,
+          "modelYear": 2021,
+          "mileageKm": 45000,
+          "fuelType": "FLEX",
+          "transmission": "AUTOMATIC",
+          "condition": "USED"
+        },
+        "photos": [],
+        "publishedAt": "2026-12-29T23:02:09.343152",
+        "lastUpdatedAt": "2026-12-29T23:02:12.415675",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/listings/2"
+          },
+          "listings": {
+            "href": "http://localhost:8080/api/v1/listings"
+          },
+          "realtor": {
+            "href": "http://localhost:8080/api/v1/users/1"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings?status=PAUSED&realtorId=1&page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AN39 | Situação ausente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/2/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/listings/2/status",
+  "timestamp": "2026-12-29T23:02:12.582878970Z",
+  "errors": {
+    "status": "A situação do anúncio é obrigatória"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN40 | Outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/2/status
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"status": "ACTIVE"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/2/status",
+  "timestamp": "2026-12-29T23:02:12.607108087Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN41 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/999999/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "ACTIVE"}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999/status",
+  "timestamp": "2026-12-29T23:02:12.625479531Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN42 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings",
+  "timestamp": "2026-12-29T23:02:12.655660407Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN43 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1",
+  "timestamp": "2026-12-29T23:02:12.672733296Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN44 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/1/status
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/status",
+  "timestamp": "2026-12-29T23:02:12.688337735Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN45 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings/1/photos
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/photos",
+  "timestamp": "2026-12-29T23:02:12.700448153Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN46 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/listings/1/photos/1/cover
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/photos/1/cover",
+  "timestamp": "2026-12-29T23:02:12.710062004Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN47 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/1/photos/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/photos/1",
+  "timestamp": "2026-12-29T23:02:12.720648750Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AN48 | Publica anúncio compatível com a busca salva
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/listings
+  Authorization: Bearer (token de corretor)
+  Corpo: {"type": "PROPERTY", "operationType": "SALE", "title": "Apartamento compatível", "description": "Três quartos, nascente.", "price": 500000, "neighborhood": "Aldeota", "city": "Fortaleza", "state": "CE", "latitude": -3.7327, "longitude": -38.527, "property": {"propertyType": "APARTMENT", "totalArea": 98.5, "bedrooms": 3, "bathrooms": 2}}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/listings/3
+
+{
+  "id": 3,
+  "type": "PROPERTY",
+  "operationType": "SALE",
+  "status": "ACTIVE",
+  "title": "Apartamento compatível",
+  "description": "Três quartos, nascente.",
+  "price": 500000,
+  "neighborhood": "Aldeota",
+  "city": "Fortaleza",
+  "state": "CE",
+  "latitude": -3.7327,
+  "longitude": -38.527,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "property": {
+    "propertyType": "APARTMENT",
+    "totalArea": 98.5,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "garageSpots": null,
+    "condominiumFee": null,
+    "iptu": null,
+    "amenities": []
+  },
+  "vehicle": null,
+  "photos": [],
+  "publishedAt": "2026-12-29T23:02:13.455960396",
+  "lastUpdatedAt": "2026-12-29T23:02:13.455960396",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "listings": {
+      "href": "http://localhost:8080/api/v1/listings"
+    },
+    "realtor": {
+      "href": "http://localhost:8080/api/v1/users/1"
+    }
+  }
+}
+
+RESULTADO: conforme

@@ -1,0 +1,1605 @@
+Cluster D: social
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+SO01 | Perfil público, sem dado de contato
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "name": "Corretor Demonstracao",
+  "highlighted": false,
+  "averageScore": 0.0,
+  "reviewCount": 0,
+  "followerCount": 0,
+  "activeListingCount": 2,
+  "followedByMe": false,
+  "memberSince": "2026-12-29T23:01:51.306547"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO02 | Cliente não tem perfil de corretor
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/2
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Corretor não encontrado: 2",
+  "instance": "/api/v1/realtors/2",
+  "timestamp": "2026-12-29T23:02:15.443599258Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO03 | Cliente que negociou avalia
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: Bearer (token de cliente)
+  Corpo: {"score": 5, "comment": "Ótimo"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "score": 5,
+  "comment": "Ótimo",
+  "createdAt": "2026-12-29T23:02:15.505849828",
+  "lastUpdatedAt": "2026-12-29T23:02:15.505849828",
+  "_links": {
+    "customer": {
+      "href": "http://localhost:8080/api/v1/users/2"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO04 | Avaliar de novo substitui a nota
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: Bearer (token de cliente)
+  Corpo: {"score": 3}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "score": 3,
+  "comment": null,
+  "createdAt": "2026-12-29T23:02:15.50585",
+  "lastUpdatedAt": "2026-12-29T23:02:15.50585",
+  "_links": {
+    "customer": {
+      "href": "http://localhost:8080/api/v1/users/2"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO05 | Efeito: uma avaliação, média 3
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Average-Score: 3.0
+
+{
+  "_embedded": {
+    "reviewResponseList": [
+      {
+        "id": 1,
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "score": 3,
+        "comment": null,
+        "createdAt": "2026-12-29T23:02:15.50585",
+        "lastUpdatedAt": "2026-12-29T23:02:15.575957",
+        "_links": {
+          "customer": {
+            "href": "http://localhost:8080/api/v1/users/2"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/realtors/1/reviews?page=0&size=10&sort=lastUpdatedAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO06 | Nota fora de 1 a 5
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: Bearer (token de cliente)
+  Corpo: {"score": 6}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/realtors/1/reviews",
+  "timestamp": "2026-12-29T23:02:15.634903481Z",
+  "errors": {
+    "score": "A nota vai de 1 a 5"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO07 | Cliente que nunca negociou
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"score": 1}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/review-not-allowed",
+  "title": "Avaliação não permitida",
+  "status": 403,
+  "detail": "Avaliar um corretor exige ter negociado com ele: a nota vale porque é difícil de fabricar",
+  "instance": "/api/v1/realtors/1/reviews",
+  "timestamp": "2026-12-29T23:02:15.663630838Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO08 | Corretor não avalia
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"score": 1}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/realtors/1/reviews",
+  "timestamp": "2026-12-29T23:02:15.688911894Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO09 | Corretor inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/999999/reviews
+  Authorization: Bearer (token de cliente)
+  Corpo: {"score": 5}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Usuário não encontrado: 999999",
+  "instance": "/api/v1/realtors/999999/reviews",
+  "timestamp": "2026-12-29T23:02:15.737691651Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO10 | Consulta a própria avaliação
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/1/reviews/mine
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "eligible": true,
+  "review": {
+    "id": 1,
+    "customer": {
+      "id": 2,
+      "name": "Cliente Demonstracao"
+    },
+    "score": 3,
+    "comment": null,
+    "createdAt": "2026-12-29T23:02:15.50585",
+    "lastUpdatedAt": "2026-12-29T23:02:15.575957"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO11 | Corretor inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/999999/reviews/mine
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Usuário não encontrado: 999999",
+  "instance": "/api/v1/realtors/999999/reviews/mine",
+  "timestamp": "2026-12-29T23:02:15.840296252Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO12 | Cliente favorita
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/3/favorite
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "createdAt": "2026-12-29T23:02:15.888497429"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO13 | Favoritar de novo é idempotente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/3/favorite
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "createdAt": "2026-12-29T23:02:15.888497"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO14 | Efeito: um favorito
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/favorites
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "listingFavoriteResponseList": [
+      {
+        "id": 1,
+        "listing": {
+          "id": 3,
+          "type": "PROPERTY",
+          "status": "ACTIVE",
+          "title": "Apartamento compatível",
+          "price": 500000.0,
+          "operationType": "SALE",
+          "neighborhood": "Aldeota",
+          "city": "Fortaleza",
+          "state": "CE",
+          "coverPhotoUrl": null
+        },
+        "createdAt": "2026-12-29T23:02:15.888497"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/favorites?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO15 | Corretor não favorita
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/3/favorite
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/3/favorite",
+  "timestamp": "2026-12-29T23:02:16.053209721Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO16 | Anúncio inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/999999/favorite
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/listings/999999/favorite",
+  "timestamp": "2026-12-29T23:02:16.088648570Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO17 | Corretor não tem favoritos
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/favorites
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/favorites",
+  "timestamp": "2026-12-29T23:02:16.108889898Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO18 | Corretor não desfavorita
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/3/favorite
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/listings/3/favorite",
+  "timestamp": "2026-12-29T23:02:16.132329871Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO19 | Cliente desfavorita
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/3/favorite
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SO20 | Efeito: lista vazia
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/favorites
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/favorites?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO21 | Cliente acompanha corretor
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "createdAt": "2026-12-29T23:02:16.279016094"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO22 | Efeito: um corretor acompanhado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/follows
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "realtorFollowResponseList": [
+      {
+        "id": 1,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "createdAt": "2026-12-29T23:02:16.279016"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/follows?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO23 | Corretor não acompanha
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: Bearer (token de corretor2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/realtors/1/follow",
+  "timestamp": "2026-12-29T23:02:16.346340879Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO24 | Corretor inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/999999/follow
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Usuário não encontrado: 999999",
+  "instance": "/api/v1/realtors/999999/follow",
+  "timestamp": "2026-12-29T23:02:16.369806182Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO25 | Corretor não tem lista
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/follows
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/follows",
+  "timestamp": "2026-12-29T23:02:16.384227739Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO26 | Corretor não desfaz
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: Bearer (token de corretor2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/realtors/1/follow",
+  "timestamp": "2026-12-29T23:02:16.398615827Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO27 | Cliente deixa de acompanhar
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SO28 | Corretor publica no mural
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/realtors/1/posts
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": "Novos imóveis na Aldeota"}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "content": "Novos imóveis na Aldeota",
+  "likeCount": 0,
+  "likedByMe": false,
+  "comments": [],
+  "createdAt": "2026-12-29T23:02:16.454637468",
+  "lastUpdatedAt": "2026-12-29T23:02:16.454637468"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO29 | Publicação vazia
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/realtors/1/posts
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": ""}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/realtors/1/posts",
+  "timestamp": "2026-12-29T23:02:16.489546179Z",
+  "errors": {
+    "content": "O conteúdo da publicação é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO30 | Mural de outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/realtors/1/posts
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"content": "Oi"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/realtors/1/posts",
+  "timestamp": "2026-12-29T23:02:16.508586911Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO31 | Visitante lê o mural
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/1/posts
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "realtorPostResponseList": [
+      {
+        "id": 1,
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "content": "Novos imóveis na Aldeota",
+        "likeCount": 0,
+        "likedByMe": false,
+        "comments": [],
+        "createdAt": "2026-12-29T23:02:16.454637",
+        "lastUpdatedAt": "2026-12-29T23:02:16.454637"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/realtors/1/posts?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO32 | Dono edita
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": "Editado"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "content": "Editado",
+  "likeCount": 0,
+  "likedByMe": false,
+  "comments": [],
+  "createdAt": "2026-12-29T23:02:16.454637",
+  "lastUpdatedAt": "2026-12-29T23:02:16.582963924"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO33 | Edição vazia
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": ""}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:16.627246463Z",
+  "errors": {
+    "content": "O conteúdo da publicação é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO34 | Administrador não edita
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de admin)
+  Corpo: {"content": "Oi"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:16.669415596Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO35 | Curte
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1/like
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "content": "Editado",
+  "likeCount": 1,
+  "likedByMe": true,
+  "comments": [],
+  "createdAt": "2026-12-29T23:02:16.454637",
+  "lastUpdatedAt": "2026-12-29T23:02:16.582964"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO36 | Curtir de novo não soma
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1/like
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "content": "Editado",
+  "likeCount": 1,
+  "likedByMe": true,
+  "comments": [],
+  "createdAt": "2026-12-29T23:02:16.454637",
+  "lastUpdatedAt": "2026-12-29T23:02:16.582964"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO37 | Publicação inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/999999/like
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Publicação não encontrada: 999999",
+  "instance": "/api/v1/posts/999999/like",
+  "timestamp": "2026-12-29T23:02:16.764812204Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO38 | Descurte
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/like
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "content": "Editado",
+  "likeCount": 0,
+  "likedByMe": false,
+  "comments": [],
+  "createdAt": "2026-12-29T23:02:16.454637",
+  "lastUpdatedAt": "2026-12-29T23:02:16.582964"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SO39 | Publicação inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/999999/like
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Publicação não encontrada: 999999",
+  "instance": "/api/v1/posts/999999/like",
+  "timestamp": "2026-12-29T23:02:16.828050434Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO40 | Cliente comenta
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/posts/1/comments
+  Authorization: Bearer (token de cliente)
+  Corpo: {"content": "Obrigado"}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "author": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "content": "Obrigado",
+  "createdAt": "2026-12-29T23:02:16.874229669"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO41 | Comentário vazio
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/posts/1/comments
+  Authorization: Bearer (token de cliente)
+  Corpo: {"content": ""}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/posts/1/comments",
+  "timestamp": "2026-12-29T23:02:16.897462202Z",
+  "errors": {
+    "content": "O conteúdo do comentário é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO42 | Publicação inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/posts/999999/comments
+  Authorization: Bearer (token de cliente)
+  Corpo: {"content": "Oi"}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Publicação não encontrada: 999999",
+  "instance": "/api/v1/posts/999999/comments",
+  "timestamp": "2026-12-29T23:02:16.914643040Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO43 | Comentário de outra pessoa
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/comments/1
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/posts/1/comments/1",
+  "timestamp": "2026-12-29T23:02:16.962227008Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO44 | Dono do mural exclui
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/comments/1
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SO45 | Comentário inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/comments/1
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Comentário não encontrado: 1",
+  "instance": "/api/v1/posts/1/comments/1",
+  "timestamp": "2026-12-29T23:02:17.012915126Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO46 | Publicação de outro corretor
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de corretor2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:17.031536087Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO47 | Administrador exclui publicação
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SO48 | Publicação inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Publicação não encontrada: 1",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:17.065209322Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO49 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/reviews
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/realtors/1/reviews",
+  "timestamp": "2026-12-29T23:02:17.072769008Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO50 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/realtors/1/reviews/mine
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/realtors/1/reviews/mine",
+  "timestamp": "2026-12-29T23:02:17.079519674Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO51 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/listings/1/favorite
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/favorite",
+  "timestamp": "2026-12-29T23:02:17.085725039Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO52 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/listings/1/favorite
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/listings/1/favorite",
+  "timestamp": "2026-12-29T23:02:17.092015185Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO53 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/favorites
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/favorites",
+  "timestamp": "2026-12-29T23:02:17.098006906Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO54 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/realtors/1/follow",
+  "timestamp": "2026-12-29T23:02:17.104743004Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO55 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/realtors/1/follow
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/realtors/1/follow",
+  "timestamp": "2026-12-29T23:02:17.110419741Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO56 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/follows
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/follows",
+  "timestamp": "2026-12-29T23:02:17.120656308Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO57 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/realtors/1/posts
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/realtors/1/posts",
+  "timestamp": "2026-12-29T23:02:17.137985028Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO58 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:17.154574711Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO59 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1",
+  "timestamp": "2026-12-29T23:02:17.161075472Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO60 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PUT http://localhost:8080/api/v1/posts/1/like
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1/like",
+  "timestamp": "2026-12-29T23:02:17.169715141Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO61 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/like
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1/like",
+  "timestamp": "2026-12-29T23:02:17.177576234Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO62 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/posts/1/comments
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1/comments",
+  "timestamp": "2026-12-29T23:02:17.204328708Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SO63 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  DELETE http://localhost:8080/api/v1/posts/1/comments/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/posts/1/comments/1",
+  "timestamp": "2026-12-29T23:02:17.211161150Z"
+}
+
+RESULTADO: conforme

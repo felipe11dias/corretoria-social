@@ -1,0 +1,370 @@
+Identidade: recuperação de senha e usuário atual
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+SE01 | Usuário atual
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/users/me
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 5,
+  "name": "cliente.evidencia",
+  "email": "cliente.evidencia@corretoria.app",
+  "login": "cliente.evidencia",
+  "roles": [
+    {
+      "id": 3,
+      "name": "ROLE_CUSTOMER"
+    }
+  ],
+  "addresses": [],
+  "createdAt": "2026-12-29T23:02:08.351911",
+  "lastUpdatedAt": "2026-12-29T23:02:08.351911",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/users/5"
+    },
+    "users": {
+      "href": "http://localhost:8080/api/v1/users"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+SE02 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/users/me
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/users/me",
+  "timestamp": "2026-12-29T23:02:18.791683084Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE03 | E-mail inválido
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "nao-e-email"}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/auth/password-recovery",
+  "timestamp": "2026-12-29T23:02:18.804225369Z",
+  "errors": {
+    "email": "E-mail inválido"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE04 | Conta inexistente: mesma resposta
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "ninguem@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SE05 | Conta existente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "cliente.evidencia@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+VERIFICAÇÃO DE EFEITO
+  Link recebido no Mailpit: True
+
+==========================================================================================
+SE06 | Campos ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-reset
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/auth/password-reset",
+  "timestamp": "2026-12-29T23:02:19.400722350Z",
+  "errors": {
+    "newPassword": "(omitido)",
+    "confirmPassword": "(omitido)",
+    "token": "(omitido)"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE07 | Link desconhecido
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-reset
+  Authorization: (ausente)
+  Corpo: {"token": "(omitido)", "newPassword": "(omitido)", "confirmPassword": "(omitido)"}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-password-reset-token",
+  "title": "Link de redefinição inválido",
+  "status": 400,
+  "detail": "O link de redefinição de senha é inválido ou expirou. Peça um novo",
+  "instance": "/api/v1/auth/password-reset",
+  "timestamp": "2026-12-29T23:02:19.425129829Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE08 | Confirmação divergente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-reset
+  Authorization: (ausente)
+  Corpo: {"token": "(omitido)", "newPassword": "(omitido)", "confirmPassword": "(omitido)"}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-password",
+  "title": "Senha inválida",
+  "status": 400,
+  "detail": "A nova senha e a confirmação não coincidem",
+  "instance": "/api/v1/auth/password-reset",
+  "timestamp": "2026-12-29T23:02:19.457877532Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE09 | Redefine a senha
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-reset
+  Authorization: (ausente)
+  Corpo: {"token": "(omitido)", "newPassword": "(omitido)", "confirmPassword": "(omitido)"}
+
+RESPOSTA
+  Status: 204 (esperado: 204)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SE10 | Efeito: o link só funciona uma vez
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-reset
+  Authorization: (ausente)
+  Corpo: {"token": "(omitido)", "newPassword": "(omitido)", "confirmPassword": "(omitido)"}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-password-reset-token",
+  "title": "Link de redefinição inválido",
+  "status": 400,
+  "detail": "O link de redefinição de senha é inválido ou expirou. Peça um novo",
+  "instance": "/api/v1/auth/password-reset",
+  "timestamp": "2026-12-29T23:02:19.546080246Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE11 | Efeito: o token de acesso anterior foi derrubado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/users/me
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/users/me",
+  "timestamp": "2026-12-29T23:02:19.557368102Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE12 | Efeito: login com a senha nova
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/login
+  Authorization: (ausente)
+  Corpo: {"login": "cliente.evidencia", "password": "(omitido)"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "token": "(omitido)",
+  "type": "Bearer",
+  "expiresIn": 3600000
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE13 | Efeito: a senha antiga não entra
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/login
+  Authorization: (ausente)
+  Corpo: {"login": "cliente.evidencia", "password": "(omitido)"}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/authentication-failed",
+  "title": "Falha na autenticação",
+  "status": 401,
+  "detail": "Login ou senha inválidos",
+  "instance": "/api/v1/auth/login",
+  "timestamp": "2026-12-29T23:02:19.700760291Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+SE14 | Pedido repetido: 202 mesmo acima do limite
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "cliente.evidencia@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SE15 | Pedido repetido: 202 mesmo acima do limite
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "cliente.evidencia@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SE16 | Pedido repetido: 202 mesmo acima do limite
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "cliente.evidencia@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+==========================================================================================
+SE17 | Pedido repetido: 202 mesmo acima do limite
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/auth/password-recovery
+  Authorization: (ausente)
+  Corpo: {"email": "cliente.evidencia@corretoria.app"}
+
+RESPOSTA
+  Status: 202 (esperado: 202)
+
+(vazio)
+
+RESULTADO: conforme
+
+VERIFICAÇÃO DE EFEITO
+  5 pedidos na hora, 3 e-mails enviados (limite: 3)

@@ -6,9 +6,9 @@ import java.net.URI;
  * Registro dos tipos de problema da API (RFC 7807).
  *
  * <p>O campo {@code type} é a chave de desambiguação do padrão: dois erros distintos podem
- * compartilhar o mesmo {@code status} — há três casos de {@code 400} e dois de {@code 403} —
- * e é o {@code type} que permite ao cliente tratá-los de forma diferente sem depender do
- * {@code title}, que é legível por humanos e pode mudar de redação.
+ * compartilhar o mesmo {@code status} — {@code 400}, {@code 401} e {@code 403} têm vários
+ * cada — e é o {@code type} que permite ao cliente tratá-los de forma diferente sem depender
+ * do {@code title}, que é legível por humanos e pode mudar de redação.
  *
  * <p>A URI é <strong>identificador estável</strong>, não endereço obrigatório de download.
  * Alterar o {@code type} de um erro já publicado é quebra de contrato e exige nova versão

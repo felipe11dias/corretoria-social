@@ -139,9 +139,9 @@ public class NotificationController {
             @ApiResponse(responseCode = "200", description = "Marcada como lida"),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content),
-            @ApiResponse(responseCode = "403", description = "Notificação de outro usuário",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Id inexistente", content = @Content)
+            @ApiResponse(responseCode = "403",
+                    description = "Notificação de outro usuário ou id inexistente",
+                    content = @Content)
     })
     public EntityModel<NotificationResponse> markAsRead(@PathVariable Long id) {
         return notificationModelAssembler.toModel(notificationService.markAsRead(id));

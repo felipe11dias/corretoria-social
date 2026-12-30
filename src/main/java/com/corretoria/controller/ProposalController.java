@@ -145,7 +145,8 @@ public class ProposalController {
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content),
             @ApiResponse(responseCode = "403",
-                    description = "Negociação de terceiros (`/problems/access-denied`)",
+                    description = "Negociação de terceiros ou id inexistente "
+                            + "(`/problems/access-denied`)",
                     content = @Content)
     })
     public EntityModel<ProposalResponse> findById(@PathVariable Long id) {
@@ -169,9 +170,9 @@ public class ProposalController {
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content),
             @ApiResponse(responseCode = "403",
-                    description = "Negociação de terceiros, ou lado errado da mesa "
-                            + "(`/problems/forbidden-operation`)", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Id inexistente", content = @Content)
+                    description = "Negociação de terceiros ou id inexistente "
+                            + "(`/problems/access-denied`), ou lado errado da mesa "
+                            + "(`/problems/forbidden-operation`)", content = @Content)
     })
     public EntityModel<ProposalResponse> changeStatus(
             @PathVariable Long id,
@@ -198,9 +199,9 @@ public class ProposalController {
                     content = @Content),
             @ApiResponse(responseCode = "401", description = "Token ausente ou inválido",
                     content = @Content),
-            @ApiResponse(responseCode = "403", description = "Negociação de terceiros",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Id inexistente", content = @Content)
+            @ApiResponse(responseCode = "403",
+                    description = "Negociação de terceiros ou id inexistente",
+                    content = @Content)
     })
     public ProposalMessageResponse addMessage(
             @PathVariable Long id,

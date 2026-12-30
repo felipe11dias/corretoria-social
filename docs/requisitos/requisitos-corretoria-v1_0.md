@@ -2,7 +2,7 @@
 
 **Autor:** Felipe Dias Mac Dowell
 **Data:** 2026-07-31
-**Status:** retrospectivo — descreve requisitos já implementados e verificados. Para a narrativa de execução etapa a etapa, defeitos encontrados e evidências, ver [`docs/relatorios/relatorio-corretoria-v1_0.md`](../relatorios/relatorio-corretoria-v1_0.md). Para a próxima fase, ver [`docs/requisitos/requisitos-corretoria-v2_0.md`](requisitos-corretoria-v2_0.md).
+**Status:** retrospectivo — descreve a Fase 1 como foi entregue. O que mudou depois está na seção 9. Para a narrativa de execução etapa a etapa, defeitos encontrados e evidências, ver [`docs/relatorios/relatorio-corretoria-v1_0.md`](../relatorios/relatorio-corretoria-v1_0.md). Para a próxima fase, ver [`docs/requisitos/requisitos-corretoria-v2_0.md`](requisitos-corretoria-v2_0.md).
 
 ## 1. Contexto e objetivo
 
@@ -175,12 +175,22 @@ Técnicas", `docs/relatorios/relatorio-corretoria-v1_0.md`):
 | Evidência por par (endpoint, retorno), não só por endpoint | Um `200` no caminho feliz pode esconder autorização ou contrato de erro quebrados |
 | Defeito de revisão corrigido na etapa de origem | Sempre acompanhado de um teste que falharia antes da correção |
 
-## 9. Pendências conhecidas
+## 9. O que mudou depois da Fase 1
 
-`PasswordResetToken` tem entidade, tabela e repository migrados desde a Etapa 4/5, mas
-**nenhum service ou controller usa esse fluxo ainda** — "esqueci minha senha" não é uma
-funcionalidade utilizável hoje, só infraestrutura preparada para receber uma futura
-implementação.
+Conferido com o código em 29/12/2026 (versão 1.1.0). A única pendência da fase, a recuperação de
+senha, foi resolvida. Os demais requisitos das seções 2 a 8 continuam valendo, com estas mudanças:
+
+| Seção | Na Fase 1 | Hoje |
+|---|---|---|
+| 2, 6 | Login só pelo `login` | Aceita também o e-mail; por isso o cadastro recusa `@` no `login` |
+| 4, 9 | `PasswordResetToken` sem service nem controller | Em uso por `POST /auth/password-recovery` e `POST /auth/password-reset` |
+| 4 | `User` só com dados de identidade | Ganhou `tokenVersion` (`V16`) e `highlightedUntil` (`V14`) |
+| 5 (regra 3) | Trocar a senha exige a senha atual | Continua no `PATCH`; na recuperação, o token enviado por e-mail a substitui |
+| 5 (regra 7) | Excluir usuário apaga endereços e tokens | Apaga também o que ele criou na Fase 2; as doações permanecem, sem o doador |
+| 6 | Sete endpoints | Entraram `GET /users/me` e os dois de recuperação de senha, além dos da Fase 2 |
+| 6 | Coleção Postman com 23 requisições | 120 requisições |
+| 7 | JWT só com login, emissão e expiração | Leva também a versão do token: trocar a senha invalida os JWT já emitidos |
+| 7 | 32 regras de ArchUnit e 10 tipos de erro | 36 regras e 15 tipos de erro |
 
 ## Referências
 

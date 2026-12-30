@@ -177,6 +177,7 @@ correspondente na mesma entrega.
 | Contrato | VO não depende de entity | `noClasses()...` |
 | Contrato | Todo VO é `record` | `classes().should().beRecords()` |
 | Contrato | Controller não retorna entity | `noMethods()...haveRawReturnType(...)` |
+| Contrato | Controller não retorna `Page`: lista paginada é `PagedModel` | `noMethods()...haveRawReturnType(...)` |
 | Contrato | `Response` não expõe senha/hash (exceto `AuthResponse`) | `noFields()...` |
 | Persistência | Repository é interface e estende `JpaRepository` | `classes().should().beInterfaces()` / `beAssignableTo` |
 | Transporte | Service/entity/repository sem `org.springframework.web` e `jakarta.servlet` | `noClasses()...` |

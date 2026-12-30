@@ -1,0 +1,1074 @@
+Cluster C: propostas
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+PR01 | Cliente propõe sobre anúncio
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: {"listingId": 3, "amount": 480000}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/proposals/1
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "initiator": "CUSTOMER",
+  "status": "PENDING",
+  "amount": 480000,
+  "originSavedSearchId": null,
+  "messages": [],
+  "createdAt": "2026-12-29T23:02:14.412361538",
+  "lastUpdatedAt": "2026-12-29T23:02:14.412361538",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals/1"
+    },
+    "proposals": {
+      "href": "http://localhost:8080/api/v1/proposals"
+    },
+    "listing": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "messages": {
+      "href": "http://localhost:8080/api/v1/proposals/1/messages"
+    },
+    "status": {
+      "href": "http://localhost:8080/api/v1/proposals/1/status"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR02 | Efeito: corretor é avisado
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/notifications
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+  X-Corretoria-Unread-Count: 1
+
+{
+  "_embedded": {
+    "notificationResponseList": [
+      {
+        "id": 2,
+        "type": "NEW_PROPOSAL",
+        "message": "Nova proposta de R$ 480.000,00 sobre o anúncio \"Apartamento compatível\".",
+        "read": false,
+        "createdAt": "2026-12-29T23:02:14.416344",
+        "listingId": 3,
+        "proposalId": 1,
+        "reviewId": null,
+        "listingReportId": null,
+        "actorId": 2,
+        "actorName": "Cliente Demonstracao",
+        "listingTitle": "Apartamento compatível",
+        "savedSearchTitle": null,
+        "amount": 480000.0,
+        "proposalStatus": "PENDING",
+        "_links": {
+          "notifications": {
+            "href": "http://localhost:8080/api/v1/notifications"
+          },
+          "read": {
+            "href": "http://localhost:8080/api/v1/notifications/2/read"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/notifications?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR03 | Corretor propõe a partir de busca pública
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de corretor)
+  Corpo: {"listingId": 3, "amount": 480000, "savedSearchId": 1}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+  Location: http://localhost:8080/api/v1/proposals/2
+
+{
+  "id": 2,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "initiator": "REALTOR",
+  "status": "PENDING",
+  "amount": 480000,
+  "originSavedSearchId": 1,
+  "messages": [],
+  "createdAt": "2026-12-29T23:02:14.518623345",
+  "lastUpdatedAt": "2026-12-29T23:02:14.518623345",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals/2"
+    },
+    "proposals": {
+      "href": "http://localhost:8080/api/v1/proposals"
+    },
+    "listing": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "messages": {
+      "href": "http://localhost:8080/api/v1/proposals/2/messages"
+    },
+    "status": {
+      "href": "http://localhost:8080/api/v1/proposals/2/status"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR04 | Campos obrigatórios ausentes
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.560268548Z",
+  "errors": {
+    "listingId": "O anúncio é obrigatório",
+    "amount": "O valor da proposta é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR05 | Valor igual ao dobro do preço
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: {"listingId": 3, "amount": 1000000}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-proposal",
+  "title": "Proposta inválida",
+  "status": 400,
+  "detail": "O valor da proposta deve ser menor que o dobro do preço pedido (R$ 1.000.000,00)",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.586341518Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR06 | Corretor propõe sem busca pública
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de corretor)
+  Corpo: {"listingId": 3, "amount": 480000}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-proposal",
+  "title": "Proposta inválida",
+  "status": 400,
+  "detail": "Ao propor a partir da vitrine, informe em \"savedSearchId\" a busca pública que originou a abordagem",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.622471782Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR07 | Corretor usa busca privada
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de corretor)
+  Corpo: {"listingId": 3, "amount": 480000, "savedSearchId": 2}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-proposal",
+  "title": "Proposta inválida",
+  "status": 400,
+  "detail": "Só busca pública e ativa autoriza a abordagem do corretor",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.672170440Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR08 | Anúncio pausado
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: {"listingId": 2, "amount": 90000}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-proposal",
+  "title": "Proposta inválida",
+  "status": 400,
+  "detail": "Só anúncios ativos aceitam proposta",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.692857841Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR09 | Corretor propõe em anúncio de outro
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de corretor2)
+  Corpo: {"listingId": 3, "amount": 480000}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "O corretor só propõe os próprios anúncios: para negociar o anúncio de outro corretor, é preciso ser cliente",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.737823495Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR10 | Anúncio inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: {"listingId": 999999, "amount": 480000}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Anúncio não encontrado: 999999",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:14.758494773Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR11 | Lista só as próprias
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "proposalResponseList": [
+      {
+        "id": 2,
+        "listing": {
+          "id": 3,
+          "type": "PROPERTY",
+          "status": "ACTIVE",
+          "title": "Apartamento compatível",
+          "price": 500000.0,
+          "operationType": "SALE",
+          "neighborhood": "Aldeota",
+          "city": "Fortaleza",
+          "state": "CE",
+          "coverPhotoUrl": null
+        },
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "initiator": "REALTOR",
+        "status": "PENDING",
+        "amount": 480000.0,
+        "originSavedSearchId": 1,
+        "messages": [],
+        "createdAt": "2026-12-29T23:02:14.518623",
+        "lastUpdatedAt": "2026-12-29T23:02:14.518623",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/proposals/2"
+          },
+          "proposals": {
+            "href": "http://localhost:8080/api/v1/proposals"
+          },
+          "listing": {
+            "href": "http://localhost:8080/api/v1/listings/3"
+          },
+          "messages": {
+            "href": "http://localhost:8080/api/v1/proposals/2/messages"
+          },
+          "status": {
+            "href": "http://localhost:8080/api/v1/proposals/2/status"
+          }
+        }
+      },
+      {
+        "id": 1,
+        "listing": {
+          "id": 3,
+          "type": "PROPERTY",
+          "status": "ACTIVE",
+          "title": "Apartamento compatível",
+          "price": 500000.0,
+          "operationType": "SALE",
+          "neighborhood": "Aldeota",
+          "city": "Fortaleza",
+          "state": "CE",
+          "coverPhotoUrl": null
+        },
+        "customer": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "realtor": {
+          "id": 1,
+          "name": "Corretor Demonstracao",
+          "highlighted": false
+        },
+        "initiator": "CUSTOMER",
+        "status": "PENDING",
+        "amount": 480000.0,
+        "originSavedSearchId": null,
+        "messages": [],
+        "createdAt": "2026-12-29T23:02:14.412362",
+        "lastUpdatedAt": "2026-12-29T23:02:14.412362",
+        "_links": {
+          "self": {
+            "href": "http://localhost:8080/api/v1/proposals/1"
+          },
+          "proposals": {
+            "href": "http://localhost:8080/api/v1/proposals"
+          },
+          "listing": {
+            "href": "http://localhost:8080/api/v1/listings/3"
+          },
+          "messages": {
+            "href": "http://localhost:8080/api/v1/proposals/1/messages"
+          },
+          "status": {
+            "href": "http://localhost:8080/api/v1/proposals/1/status"
+          }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR12 | Terceiro não vê nenhuma
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR13 | Participante abre
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals/1
+  Authorization: Bearer (token de corretor)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "initiator": "CUSTOMER",
+  "status": "PENDING",
+  "amount": 480000.0,
+  "originSavedSearchId": null,
+  "messages": [],
+  "createdAt": "2026-12-29T23:02:14.412362",
+  "lastUpdatedAt": "2026-12-29T23:02:14.412362",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals/1"
+    },
+    "proposals": {
+      "href": "http://localhost:8080/api/v1/proposals"
+    },
+    "listing": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "messages": {
+      "href": "http://localhost:8080/api/v1/proposals/1/messages"
+    },
+    "status": {
+      "href": "http://localhost:8080/api/v1/proposals/1/status"
+    }
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR14 | Terceiro
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals/1
+  Authorization: Bearer (token de cliente2)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/1",
+  "timestamp": "2026-12-29T23:02:14.917286126Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR15 | Administrador não tem acesso
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals/1
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/1",
+  "timestamp": "2026-12-29T23:02:14.940532036Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR16 | Id inexistente, recusado como alheio
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals/999999
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/999999",
+  "timestamp": "2026-12-29T23:02:14.962001690Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR17 | Participante escreve no thread
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals/1/messages
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": "Aceita 490 mil?"}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "author": {
+    "id": 1,
+    "name": "Corretor Demonstracao"
+  },
+  "content": "Aceita 490 mil?",
+  "createdAt": "2026-12-29T23:02:15.004782882"
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR18 | Mensagem vazia
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals/1/messages
+  Authorization: Bearer (token de corretor)
+  Corpo: {"content": ""}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/proposals/1/messages",
+  "timestamp": "2026-12-29T23:02:15.058547847Z",
+  "errors": {
+    "content": "O conteúdo da mensagem é obrigatório"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR19 | Terceiro
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals/1/messages
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"content": "Oi"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/1/messages",
+  "timestamp": "2026-12-29T23:02:15.080773591Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR20 | Id inexistente, recusado como alheio
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals/999999/messages
+  Authorization: Bearer (token de cliente)
+  Corpo: {"content": "Oi"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/999999/messages",
+  "timestamp": "2026-12-29T23:02:15.118749119Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR21 | Quem propôs tenta aceitar
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/1/status
+  Authorization: Bearer (token de cliente)
+  Corpo: {"status": "ACCEPTED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "Aceitar ou recusar é da contraparte; quem propôs pode retirar",
+  "instance": "/api/v1/proposals/1/status",
+  "timestamp": "2026-12-29T23:02:15.162081986Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR22 | Terceiro
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/1/status
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"status": "ACCEPTED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/1/status",
+  "timestamp": "2026-12-29T23:02:15.180778492Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR23 | Contraparte aceita
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/1/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {"status": "ACCEPTED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "initiator": "CUSTOMER",
+  "status": "ACCEPTED",
+  "amount": 480000.0,
+  "originSavedSearchId": null,
+  "messages": [
+    {
+      "id": 1,
+      "author": {
+        "id": 1,
+        "name": "Corretor Demonstracao"
+      },
+      "content": "Aceita 490 mil?",
+      "createdAt": "2026-12-29T23:02:15.004783"
+    }
+  ],
+  "createdAt": "2026-12-29T23:02:14.412362",
+  "lastUpdatedAt": "2026-12-29T23:02:14.412362",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals/1"
+    },
+    "proposals": {
+      "href": "http://localhost:8080/api/v1/proposals"
+    },
+    "listing": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "messages": {
+      "href": "http://localhost:8080/api/v1/proposals/1/messages"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR24 | Segunda decisão
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/1/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {"status": "REJECTED"}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/invalid-proposal",
+  "title": "Proposta inválida",
+  "status": 400,
+  "detail": "A proposta já foi decidida: aceitar, recusar e retirar são definitivos. Para retomar, abra uma proposta nova",
+  "instance": "/api/v1/proposals/1/status",
+  "timestamp": "2026-12-29T23:02:15.264458897Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR25 | Quem propôs retira
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/2/status
+  Authorization: Bearer (token de corretor)
+  Corpo: {"status": "WITHDRAWN"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 2,
+  "listing": {
+    "id": 3,
+    "type": "PROPERTY",
+    "status": "ACTIVE",
+    "title": "Apartamento compatível",
+    "price": 500000.0,
+    "operationType": "SALE",
+    "neighborhood": "Aldeota",
+    "city": "Fortaleza",
+    "state": "CE",
+    "coverPhotoUrl": null
+  },
+  "customer": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "realtor": {
+    "id": 1,
+    "name": "Corretor Demonstracao",
+    "highlighted": false
+  },
+  "initiator": "REALTOR",
+  "status": "WITHDRAWN",
+  "amount": 480000.0,
+  "originSavedSearchId": 1,
+  "messages": [],
+  "createdAt": "2026-12-29T23:02:14.518623",
+  "lastUpdatedAt": "2026-12-29T23:02:14.518623",
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/proposals/2"
+    },
+    "proposals": {
+      "href": "http://localhost:8080/api/v1/proposals"
+    },
+    "listing": {
+      "href": "http://localhost:8080/api/v1/listings/3"
+    },
+    "messages": {
+      "href": "http://localhost:8080/api/v1/proposals/2/messages"
+    }
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+PR26 | Id inexistente, recusado como alheio
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/999999/status
+  Authorization: Bearer (token de cliente)
+  Corpo: {"status": "ACCEPTED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/proposals/999999/status",
+  "timestamp": "2026-12-29T23:02:15.347717157Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR27 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:15.357436661Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR28 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/proposals",
+  "timestamp": "2026-12-29T23:02:15.363594469Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR29 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/proposals/1
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/proposals/1",
+  "timestamp": "2026-12-29T23:02:15.370867333Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR30 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/proposals/1/status
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/proposals/1/status",
+  "timestamp": "2026-12-29T23:02:15.388403222Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+PR31 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/proposals/1/messages
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/proposals/1/messages",
+  "timestamp": "2026-12-29T23:02:15.394587583Z"
+}
+
+RESULTADO: conforme

@@ -1,0 +1,651 @@
+Apoio: doações e ranking
+Coletado em 29/12/2026 20:02 contra http://localhost:8080
+
+==========================================================================================
+AP01 | Cliente doa e quer aparecer
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de cliente)
+  Corpo: {"amount": 25, "publiclyVisible": true}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 1,
+  "donor": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "amount": 25,
+  "publiclyVisible": true,
+  "status": "PENDING",
+  "paymentInstruction": {
+    "pixKey": null,
+    "receiverName": null,
+    "reference": "DOACAO-1"
+  },
+  "createdAt": "2026-12-29T23:02:17.826993141",
+  "confirmedAt": null
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP02 | Doação sem aparecer no ranking
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"amount": 40, "publiclyVisible": false}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 2,
+  "donor": {
+    "id": 5,
+    "name": "cliente.evidencia"
+  },
+  "amount": 40,
+  "publiclyVisible": false,
+  "status": "PENDING",
+  "paymentInstruction": {
+    "pixKey": null,
+    "receiverName": null,
+    "reference": "DOACAO-2"
+  },
+  "createdAt": "2026-12-29T23:02:17.859277797",
+  "confirmedAt": null
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP03 | Doação a ser cancelada
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de cliente)
+  Corpo: {"amount": 10}
+
+RESPOSTA
+  Status: 201 (esperado: 201)
+
+{
+  "id": 3,
+  "donor": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "amount": 10,
+  "publiclyVisible": false,
+  "status": "PENDING",
+  "paymentInstruction": {
+    "pixKey": null,
+    "receiverName": null,
+    "reference": "DOACAO-3"
+  },
+  "createdAt": "2026-12-29T23:02:17.897994525",
+  "confirmedAt": null
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP04 | Valor abaixo do mínimo
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de cliente)
+  Corpo: {"amount": 0.5}
+
+RESPOSTA
+  Status: 400 (esperado: 400)
+
+{
+  "type": "https://api.corretoria.app/problems/validation-error",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Um ou mais campos são inválidos",
+  "instance": "/api/v1/donations",
+  "timestamp": "2026-12-29T23:02:17.917438480Z",
+  "errors": {
+    "amount": "A doação mínima é de R$ 1,00"
+  }
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP05 | Efeito: pendente não entra no ranking
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/supporters
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/supporters?page=0&size=20"
+    }
+  },
+  "page": {
+    "size": 20,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP06 | Lista as próprias
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/donations/mine
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "donationResponseList": [
+      {
+        "id": 3,
+        "donor": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "amount": 10.0,
+        "publiclyVisible": false,
+        "status": "PENDING",
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "DOACAO-3"
+        },
+        "createdAt": "2026-12-29T23:02:17.897995",
+        "confirmedAt": null
+      },
+      {
+        "id": 1,
+        "donor": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "amount": 25.0,
+        "publiclyVisible": true,
+        "status": "PENDING",
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "DOACAO-1"
+        },
+        "createdAt": "2026-12-29T23:02:17.826993",
+        "confirmedAt": null
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/donations/mine?page=0&size=10&sort=createdAt,desc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 2,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP07 | Administrador vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de admin)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "donationResponseList": [
+      {
+        "id": 1,
+        "donor": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "amount": 25.0,
+        "publiclyVisible": true,
+        "status": "PENDING",
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "DOACAO-1"
+        },
+        "createdAt": "2026-12-29T23:02:17.826993",
+        "confirmedAt": null
+      },
+      {
+        "id": 2,
+        "donor": {
+          "id": 5,
+          "name": "cliente.evidencia"
+        },
+        "amount": 40.0,
+        "publiclyVisible": false,
+        "status": "PENDING",
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "DOACAO-2"
+        },
+        "createdAt": "2026-12-29T23:02:17.859278",
+        "confirmedAt": null
+      },
+      {
+        "id": 3,
+        "donor": {
+          "id": 2,
+          "name": "Cliente Demonstracao"
+        },
+        "amount": 10.0,
+        "publiclyVisible": false,
+        "status": "PENDING",
+        "paymentInstruction": {
+          "pixKey": null,
+          "receiverName": null,
+          "reference": "DOACAO-3"
+        },
+        "createdAt": "2026-12-29T23:02:17.897995",
+        "confirmedAt": null
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/donations?page=0&size=10&sort=createdAt,asc"
+    }
+  },
+  "page": {
+    "size": 10,
+    "totalElements": 3,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP08 | Cliente não vê a fila
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/donations
+  Authorization: Bearer (token de cliente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/donations",
+  "timestamp": "2026-12-29T23:02:18.027350165Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP09 | Doador tenta confirmar
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/1/status
+  Authorization: Bearer (token de cliente)
+  Corpo: {"status": "CONFIRMED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "A confirmação do pagamento é do administrador; você pode cancelar o pedido",
+  "instance": "/api/v1/donations/1/status",
+  "timestamp": "2026-12-29T23:02:18.059332298Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP10 | Doação de outra pessoa
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/1/status
+  Authorization: Bearer (token de cliente2)
+  Corpo: {"status": "CANCELED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/access-denied",
+  "title": "Acesso negado",
+  "status": 403,
+  "detail": "Você não tem permissão para acessar este recurso",
+  "instance": "/api/v1/donations/1/status",
+  "timestamp": "2026-12-29T23:02:18.099979433Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP11 | Doador cancela a pendente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/3/status
+  Authorization: Bearer (token de cliente)
+  Corpo: {"status": "CANCELED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 3,
+  "donor": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "amount": 10.0,
+  "publiclyVisible": false,
+  "status": "CANCELED",
+  "paymentInstruction": null,
+  "createdAt": "2026-12-29T23:02:17.897995",
+  "confirmedAt": null
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP12 | Administrador confirma
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "CONFIRMED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 1,
+  "donor": {
+    "id": 2,
+    "name": "Cliente Demonstracao"
+  },
+  "amount": 25.0,
+  "publiclyVisible": true,
+  "status": "CONFIRMED",
+  "paymentInstruction": null,
+  "createdAt": "2026-12-29T23:02:17.826993",
+  "confirmedAt": "2026-12-29T23:02:18.144105955"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP13 | Administrador confirma a doação oculta
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/2/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "CONFIRMED"}
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "id": 2,
+  "donor": {
+    "id": 5,
+    "name": "cliente.evidencia"
+  },
+  "amount": 40.0,
+  "publiclyVisible": false,
+  "status": "CONFIRMED",
+  "paymentInstruction": null,
+  "createdAt": "2026-12-29T23:02:17.859278",
+  "confirmedAt": "2026-12-29T23:02:18.206234499"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP14 | Doação já concluída
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/1/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "CANCELED"}
+
+RESPOSTA
+  Status: 403 (esperado: 403)
+
+{
+  "type": "https://api.corretoria.app/problems/forbidden-operation",
+  "title": "Operação não permitida",
+  "status": 403,
+  "detail": "O pedido já foi concluído ou cancelado e não muda mais",
+  "instance": "/api/v1/donations/1/status",
+  "timestamp": "2026-12-29T23:02:18.252471512Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP15 | Id inexistente
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/999999/status
+  Authorization: Bearer (token de admin)
+  Corpo: {"status": "CONFIRMED"}
+
+RESPOSTA
+  Status: 404 (esperado: 404)
+
+{
+  "type": "https://api.corretoria.app/problems/resource-not-found",
+  "title": "Recurso não encontrado",
+  "status": 404,
+  "detail": "Doação não encontrada: 999999",
+  "instance": "/api/v1/donations/999999/status",
+  "timestamp": "2026-12-29T23:02:18.282767195Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP16 | Efeito: ranking só com quem aceitou aparecer
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/supporters?period=MONTH
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "_embedded": {
+    "supporterResponseList": [
+      {
+        "position": 1,
+        "name": "Cliente Demonstracao",
+        "totalAmount": 25.0,
+        "donationCount": 1,
+        "lastDonationAt": "2026-12-29T23:02:18.144106"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "http://localhost:8080/api/v1/supporters?period=MONTH&page=0&size=20"
+    }
+  },
+  "page": {
+    "size": 20,
+    "totalElements": 1,
+    "totalPages": 1,
+    "number": 0
+  }
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP17 | Efeito: o total soma também a doação oculta
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/supporters/summary?period=ALL
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 200 (esperado: 200)
+
+{
+  "period": "ALL",
+  "totalAmount": 65.0,
+  "supporterCount": 2
+}
+
+RESULTADO: conforme (efeito verificado)
+
+==========================================================================================
+AP18 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  POST http://localhost:8080/api/v1/donations
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/donations",
+  "timestamp": "2026-12-29T23:02:18.354499184Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP19 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/donations
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/donations",
+  "timestamp": "2026-12-29T23:02:18.362087687Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP20 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  GET http://localhost:8080/api/v1/donations/mine
+  Authorization: (ausente)
+  Corpo: (sem corpo)
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/donations/mine",
+  "timestamp": "2026-12-29T23:02:18.387374175Z"
+}
+
+RESULTADO: conforme
+
+==========================================================================================
+AP21 | Sem token
+==========================================================================================
+
+REQUISIÇÃO
+  PATCH http://localhost:8080/api/v1/donations/1/status
+  Authorization: (ausente)
+  Corpo: {}
+
+RESPOSTA
+  Status: 401 (esperado: 401)
+
+{
+  "type": "https://api.corretoria.app/problems/missing-token",
+  "title": "Não autenticado",
+  "status": 401,
+  "detail": "Autenticação necessária: envie o cabeçalho Authorization: Bearer <token>",
+  "instance": "/api/v1/donations/1/status",
+  "timestamp": "2026-12-29T23:02:18.405465757Z"
+}
+
+RESULTADO: conforme
