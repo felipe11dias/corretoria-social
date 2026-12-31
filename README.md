@@ -164,7 +164,7 @@ automática.
 ./mvnw test
 ```
 
-São 393 testes, 36 deles regras de arquitetura (ArchUnit). Confira a contagem, não só o
+São 396 testes, 36 deles regras de arquitetura (ArchUnit). Confira a contagem, não só o
 `BUILD SUCCESS`: o Surefire 3.5.3 ignora as regras do ArchUnit sem falhar, e por isso o `pom.xml`
 fixa a versão 3.5.2.
 

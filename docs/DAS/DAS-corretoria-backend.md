@@ -222,7 +222,7 @@ O mapa de rotas e acessos está no [README](../../README.md#endpoints).
 - SLA, RTO e RPO: _A definir com stakeholders._
 
 **Manutenção**
-- 393 testes, 36 deles de arquitetura. Campo sem mapeamento não compila.
+- 396 testes, 36 deles de arquitetura. Campo sem mapeamento não compila.
 
 **Observabilidade**
 - Log no console e Actuator (`health`, `info`, `metrics`).

@@ -14,7 +14,7 @@ Pacote raiz `com.corretoria`, versão 1.1.0.
   A (anúncios), B (busca salva e notificações), C (propostas), D (social) e E (moderação).
 - **Apoio e assinaturas:** doações com ranking público, destaque pago do corretor e recuperação de
   senha estão implementados, fora dos cinco clusters.
-- **Suíte:** 393 testes, dos quais 36 regras de ArchUnit. Atualize estes números quando mudarem.
+- **Suíte:** 396 testes, dos quais 36 regras de ArchUnit. Atualize estes números quando mudarem.
 
 O domínio está funcional, mas o projeto ainda não está pronto para produção:
 

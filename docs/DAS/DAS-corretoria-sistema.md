@@ -321,7 +321,7 @@ os dois juntos ou criar `/api/v2`.
 | Escala | A API não guarda sessão e pode ter mais de uma instância; não testado |
 | Acessibilidade | Meta WCAG 2.2 AA, no frontend |
 | Observabilidade | Log e Actuator na API; `ErrorHandler` planejado no site. Sem central nem alertas |
-| Testes | 393 na suíte do backend e 251 cenários da Fase 2 contra a infraestrutura. **Nenhum teste une site e API** |
+| Testes | 396 na suíte do backend e 251 cenários da Fase 2 contra a infraestrutura. **Nenhum teste une site e API** |
 
 ## 9. Situação e caminho até a produção
 

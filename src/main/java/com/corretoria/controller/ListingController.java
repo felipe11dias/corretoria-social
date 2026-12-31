@@ -128,6 +128,7 @@ public class ListingController {
                     Endpoint público. Sem `status`, devolve apenas anúncios `ACTIVE`; outra \
                     situação exige ser o corretor dono (com `realtorId`) ou `ROLE_ADMIN`. \
                     A busca por raio exige `latitude`, `longitude` e `radiusKm` juntos. \
+                    `amenities` aceita vários valores, e o imóvel precisa ter todos. \
                     Aceita `page`, `size` e `sort` (padrão `createdAt,desc`).""")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Página de anúncios com links"),
