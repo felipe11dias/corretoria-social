@@ -3,6 +3,7 @@ package com.corretoria.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -17,6 +18,7 @@ import com.corretoria.enums.FuelType;
 import com.corretoria.enums.ListingStatus;
 import com.corretoria.enums.ListingType;
 import com.corretoria.enums.OperationType;
+import com.corretoria.enums.PropertyAmenity;
 import com.corretoria.enums.PropertyType;
 import com.corretoria.enums.RoleName;
 import com.corretoria.enums.TransmissionType;
@@ -150,8 +152,9 @@ class ListingServiceTest {
     }
 
     private static ListingSearchRequest aSearchRequest(ListingStatus status, Long realtorId) {
-        return new ListingSearchRequest(null, null, status, realtorId, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        return new ListingSearchRequest(null, null, status, realtorId, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null);
     }
 
     private static ListingResponse aListingResponse() {
@@ -402,8 +405,10 @@ class ListingServiceTest {
         void shouldSearchOnlyActiveByDefault() {
             given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
             given(listingRepository.search(any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any())).willReturn(org.springframework.data.domain.Page.empty());
+                    any(), any(), any(), any(), any(), any(), any(), any()))
+                    .willReturn(org.springframework.data.domain.Page.empty());
 
             listingService.search(aSearchRequest(null, null),
                     org.springframework.data.domain.Pageable.unpaged(), null);
@@ -411,7 +416,64 @@ class ListingServiceTest {
             then(listingRepository).should().search(
                     org.mockito.ArgumentMatchers.eq(ListingStatus.ACTIVE),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("search - comodidades pedidas - exige todas, com o total de escolhidas")
+        void shouldRequireEveryChosenAmenity() {
+            Set<PropertyAmenity> amenities = Set.of(PropertyAmenity.POOL, PropertyAmenity.ELEVATOR);
+            given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
+            given(listingRepository.search(any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any()))
+                    .willReturn(org.springframework.data.domain.Page.empty());
+
+            listingService.search(aRequestWithAmenities(amenities),
+                    org.springframework.data.domain.Pageable.unpaged(), null);
+
+            then(listingRepository).should().search(any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(),
+                    eq(amenities), eq(2L), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(),
+                    any(), any());
+        }
+
+        @Test
+        @DisplayName("search - trecho do modelo - procura em qualquer posição e escapa os curingas")
+        void shouldSearchModelByFragment() {
+            given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
+            given(listingRepository.search(
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                    .willReturn(org.springframework.data.domain.Page.empty());
+
+            listingService.search(aRequestWithModel(" Corolla 100%"),
+                    org.springframework.data.domain.Pageable.unpaged(), null);
+
+            then(listingRepository).should().search(
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(), any(), any(), any(), any(),
+                    eq("%corolla 100!%%"), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any());
+        }
+
+        private static ListingSearchRequest aRequestWithModel(String model) {
+            return new ListingSearchRequest(
+                    null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, model, null, null, null, null, null,
+                    null, null, null, null);
+        }
+
+        private static ListingSearchRequest aRequestWithAmenities(Set<PropertyAmenity> amenities) {
+            return new ListingSearchRequest(null, null, null, null, null, null, null, null, null,
+                    null, null, null,
+                    null, null, null, amenities, null, null, null, null, null, null, null,
+                    null, null, null, null, null);
         }
 
         @Test
@@ -439,15 +501,18 @@ class ListingServiceTest {
                     .willReturn(Optional.of(aUser(REALTOR_ID, RoleName.ROLE_REALTOR)));
             given(storageService.baseUrl()).willReturn(PHOTO_BASE_URL);
             given(listingRepository.search(any(), any(), any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any())).willReturn(org.springframework.data.domain.Page.empty());
+                    any(), any(), any(), any(), any(), any(), any(), any()))
+                    .willReturn(org.springframework.data.domain.Page.empty());
 
             listingService.search(aSearchRequest(ListingStatus.PAUSED, REALTOR_ID),
                     org.springframework.data.domain.Pageable.unpaged(), authentication);
 
             then(listingRepository).should().search(any(), any(), any(), any(), any(), any(),
+                    any(), any(), any(), any(), any(),
                     any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                    any(), any(), any(), any(), any());
+                    any(), any(), any(), any(), any(), any(), any(), any());
         }
 
         @Test
@@ -468,8 +533,9 @@ class ListingServiceTest {
         @DisplayName("search - raio sem coordenada - lança IllegalArgumentException")
         void shouldRejectRadiusWithoutCoordinates() {
             ListingSearchRequest request = new ListingSearchRequest(null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, 10);
+                    null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, 10);
 
             assertThatThrownBy(() -> listingService.search(
                     request, org.springframework.data.domain.Pageable.unpaged(), null))
@@ -481,8 +547,9 @@ class ListingServiceTest {
         @DisplayName("search - preço mínimo maior que o máximo - lança IllegalArgumentException")
         void shouldRejectInvertedPriceRange() {
             ListingSearchRequest request = new ListingSearchRequest(null, null, null, null, null,
-                    null, null, new BigDecimal("500000"), new BigDecimal("100000"), null, null,
-                    null, null, null, null, null, null, null, null, null, null);
+                    null, null, new BigDecimal("500000"),
+                    new BigDecimal("100000"), null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, null);
 
             assertThatThrownBy(() -> listingService.search(
                     request, org.springframework.data.domain.Pageable.unpaged(), null))

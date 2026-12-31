@@ -1565,6 +1565,60 @@
           }
         },
         {
+          "name": "Busca por vagas, condomínio e comodidades (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('todo anúncio tem as duas comodidades', () =>",
+                  "  (pm.response.json()._embedded?.listingResponseList ?? []).forEach(({ property }) =>",
+                  "    pm.expect(property.amenities).to.include.members(['ELEVATOR', 'BALCONY'])));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?type=PROPERTY&minGarageSpots=1&maxCondominiumFee=800&amenities=ELEVATOR&amenities=BALCONY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "PROPERTY"
+                },
+                {
+                  "key": "minGarageSpots",
+                  "value": "1"
+                },
+                {
+                  "key": "maxCondominiumFee",
+                  "value": "800"
+                },
+                {
+                  "key": "amenities",
+                  "value": "ELEVATOR"
+                },
+                {
+                  "key": "amenities",
+                  "value": "BALCONY"
+                }
+              ]
+            },
+            "description": "Comodidades repetidas na query exigem todas. Condomínio não informado fica de fora do limite."
+          }
+        },
+        {
           "name": "Busca por raio sem coordenada (400)",
           "event": [
             {

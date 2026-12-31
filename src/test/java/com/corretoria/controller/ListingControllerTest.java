@@ -1,5 +1,6 @@
 package com.corretoria.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.corretoria.enums.ListingStatus;
 import com.corretoria.enums.ListingType;
 import com.corretoria.enums.OperationType;
+import com.corretoria.enums.PropertyAmenity;
 import com.corretoria.exception.GlobalExceptionHandler;
 import com.corretoria.exception.InvalidListingException;
 import com.corretoria.exception.ResourceNotFoundException;
@@ -27,6 +29,7 @@ import com.corretoria.security.JwtAuthenticationEntryPoint;
 import com.corretoria.security.JwtAuthenticationFilter;
 import com.corretoria.security.ListingSecurity;
 import com.corretoria.service.ListingService;
+import com.corretoria.vo.v1.request.ListingSearchRequest;
 import com.corretoria.vo.v1.response.ListingPhotoResponse;
 import com.corretoria.vo.v1.response.ListingResponse;
 import com.corretoria.vo.v1.response.RealtorSummaryResponse;
@@ -43,6 +46,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.data.web.SpringDataWebAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -186,6 +190,21 @@ class ListingControllerTest {
             given(listingService.search(any(), any(), any())).willReturn(Page.empty());
 
             mockMvc.perform(get(LISTINGS)).andExpect(status().isOk());
+        }
+
+        @Test
+        @WithAnonymousUser
+        @DisplayName("GET /listings - comodidades repetidas e em branco - viram um conjunto só com as válidas")
+        void shouldBindAmenitiesIgnoringBlankValues() throws Exception {
+            ArgumentCaptor<ListingSearchRequest> request =
+                    ArgumentCaptor.forClass(ListingSearchRequest.class);
+            given(listingService.search(request.capture(), any(), any())).willReturn(Page.empty());
+
+            mockMvc.perform(get(LISTINGS).param("amenities", "POOL", "", "ELEVATOR"))
+                    .andExpect(status().isOk());
+
+            assertThat(request.getValue().effectiveAmenities())
+                    .containsExactlyInAnyOrder(PropertyAmenity.POOL, PropertyAmenity.ELEVATOR);
         }
 
         @Test

@@ -1,14 +1,19 @@
 package com.corretoria.repository;
 
 import com.corretoria.entity.Listing;
+import com.corretoria.enums.FuelType;
 import com.corretoria.enums.ListingStatus;
 import com.corretoria.enums.ListingType;
 import com.corretoria.enums.OperationType;
+import com.corretoria.enums.PropertyAmenity;
 import com.corretoria.enums.PropertyType;
+import com.corretoria.enums.TransmissionType;
+import com.corretoria.enums.VehicleCondition;
 import com.corretoria.enums.VehicleType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -68,6 +73,10 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
      * <p>{@code highlightedAt} é a exceção que exige {@code cast}: data nula em
      * {@code :parametro IS NULL} também fica sem tipo, e o banco recusa a busca inteira, com ou
      * sem o filtro.
+     *
+     * <p>As comodidades exigem todas as pedidas: conta quantas delas o imóvel tem e compara com o
+     * total. Um {@code JOIN} com {@code IN} aceitaria o imóvel com só uma e repetiria linhas,
+     * estragando a paginação. O total chega à parte porque o JPQL não mede um parâmetro.
      */
     @Query("""
             SELECT l FROM Listing l
@@ -85,11 +94,20 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
               AND (:propertyType IS NULL OR p.propertyType = :propertyType)
               AND (:minBedrooms IS NULL OR p.bedrooms >= :minBedrooms)
               AND (:minBathrooms IS NULL OR p.bathrooms >= :minBathrooms)
+              AND (:minGarageSpots IS NULL OR p.garageSpots >= :minGarageSpots)
               AND (:minTotalArea IS NULL OR p.totalArea >= :minTotalArea)
+              AND (:maxCondominiumFee IS NULL OR p.condominiumFee <= :maxCondominiumFee)
+              AND (:amenityCount = 0 OR :amenityCount = (
+                    SELECT count(a) FROM Property candidate JOIN candidate.amenities a
+                    WHERE candidate = p AND a IN :amenities))
               AND (:vehicleType IS NULL OR v.vehicleType = :vehicleType)
               AND (:brand IS NULL OR lower(v.brand) = :brand)
+              AND (:modelPattern IS NULL OR lower(v.model) LIKE :modelPattern ESCAPE '!')
               AND (:maxMileageKm IS NULL OR v.mileageKm <= :maxMileageKm)
               AND (:minManufactureYear IS NULL OR v.manufactureYear >= :minManufactureYear)
+              AND (:fuelType IS NULL OR v.fuelType = :fuelType)
+              AND (:transmission IS NULL OR v.transmission = :transmission)
+              AND (:condition IS NULL OR v.condition = :condition)
               AND (cast(:highlightedAt as LocalDateTime) IS NULL OR l.realtor.highlightedUntil > :highlightedAt)
               AND (:radiusKm IS NULL OR (
                     l.latitude BETWEEN :latitude - (:radiusKm / 111.0)
@@ -114,11 +132,19 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             @Param("propertyType") PropertyType propertyType,
             @Param("minBedrooms") Integer minBedrooms,
             @Param("minBathrooms") Integer minBathrooms,
+            @Param("minGarageSpots") Integer minGarageSpots,
             @Param("minTotalArea") BigDecimal minTotalArea,
+            @Param("maxCondominiumFee") BigDecimal maxCondominiumFee,
+            @Param("amenities") Set<PropertyAmenity> amenities,
+            @Param("amenityCount") Long amenityCount,
             @Param("vehicleType") VehicleType vehicleType,
             @Param("brand") String brand,
+            @Param("modelPattern") String modelPattern,
             @Param("maxMileageKm") Integer maxMileageKm,
             @Param("minManufactureYear") Integer minManufactureYear,
+            @Param("fuelType") FuelType fuelType,
+            @Param("transmission") TransmissionType transmission,
+            @Param("condition") VehicleCondition condition,
             @Param("highlightedAt") LocalDateTime highlightedAt,
             @Param("latitude") BigDecimal latitude,
             @Param("longitude") BigDecimal longitude,

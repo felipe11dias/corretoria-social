@@ -7,6 +7,7 @@ import com.corretoria.entity.User;
 import com.corretoria.enums.ListingStatus;
 import com.corretoria.enums.ListingType;
 import com.corretoria.enums.OperationType;
+import com.corretoria.enums.PropertyAmenity;
 import com.corretoria.enums.RoleName;
 import com.corretoria.exception.ForbiddenOperationException;
 import com.corretoria.exception.InvalidListingException;
@@ -28,6 +29,7 @@ import com.corretoria.vo.v1.response.ListingPhotoResponse;
 import com.corretoria.vo.v1.response.ListingResponse;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -156,6 +158,7 @@ public class ListingService {
         ensureSearchCriteriaAreCoherent(request);
         ensureNonActiveSearchIsOwnScope(request, authentication);
         String photoBaseUrl = storageService.baseUrl();
+        Set<PropertyAmenity> amenities = request.effectiveAmenities();
 
         return listingRepository.search(
                         request.effectiveStatus(),
@@ -170,11 +173,19 @@ public class ListingService {
                         request.propertyType(),
                         request.minBedrooms(),
                         request.minBathrooms(),
+                        request.minGarageSpots(),
                         request.minTotalArea(),
+                        request.maxCondominiumFee(),
+                        amenities,
+                        (long) amenities.size(),
                         request.vehicleType(),
                         normalizedOrNull(request.brand()),
+                        modelPatternOrNull(request.model()),
                         request.maxMileageKm(),
                         request.minManufactureYear(),
+                        request.fuelType(),
+                        request.transmission(),
+                        request.condition(),
                         highlightedAt(request),
                         request.latitude(),
                         request.longitude(),
@@ -387,6 +398,16 @@ public class ListingService {
                 .filter(photo -> photo.getId().equals(photoId))
                 .findFirst()
                 .orElseThrow(() -> ResourceNotFoundException.listingPhoto(photoId));
+    }
+
+    /**
+     * Trecho a procurar no modelo, que costuma trazer a versão ("Corolla Altis").
+     *
+     * <p>{@code %} e {@code _} digitados são texto, e não curinga.
+     */
+    private String modelPatternOrNull(String model) {
+        String normalized = normalizedOrNull(model);
+        return normalized == null ? null : "%" + normalized.replaceAll("[!%_]", "!$0") + "%";
     }
 
     /**
